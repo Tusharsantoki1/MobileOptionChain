@@ -1,6 +1,6 @@
-import { View, FlatList } from "react-native";
-import StockItem from "../components/StockItem";
+import { FlatList, View } from "react-native";
 import useMarketSocket from "../api/marketSocket";
+import StockItem from "../components/StockItem";
 import { MultiTradeInstrumentIDs } from "../data/instrumentid";
 
 export default function WatchlistScreen() {

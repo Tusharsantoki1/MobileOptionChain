@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Chart Debug</title>
+
+  <script src="/charting_library/charting_library.js"></script>
+  <script src="/datafeeds/udf/dist/bundle.js"></script>
+</head>
+
+<body style="margin:0;">
+
+  <div id="tv_chart_container" style="height:100vh; background:red;">
+    LOADING...
+  </div>
+
+  <script>
+    console.log("Step 1: script loaded");
+
+    document.addEventListener("DOMContentLoaded", function () {
+      console.log("Step 2: DOM ready");
+
+      const el = document.getElementById("tv_chart_container");
+      console.log("Step 3: element =", el);
+
+      if (!el) {
+        alert("DIV NOT FOUND ❌");
+        return;
+      }
+
+      if (!window.TradingView) {
+        alert("TradingView not loaded ❌");
+        return;
+      }
+
+      console.log("Step 4: creating chart");
+
+      new TradingView.widget({
+  container: "tv_chart_container",
+  autosize: true,
+  symbol: "AAPL",
+  interval: "1D",
+  timezone: "Asia/Kolkata",
+  theme: "dark",
+
+  // ✅ FIXED
+  library_path: "/charting_library/",
+
+  datafeed: new Datafeeds.UDFCompatibleDatafeed("https://demo_feed.tradingview.com"),
+ 
+  
+});
+
+      console.log("Step 5: chart created");
+      
+    });
+  </script>
+
+</body>
+</html>

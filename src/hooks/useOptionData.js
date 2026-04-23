@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBasket } from '../context/BasketContext';
 import { MultiTradeInstrumentIDs } from '../data/instrumentid';
 import allOptions from '../data/multi_trade_response_data.json';
 import { useMarketData } from './useMarketData';
@@ -49,6 +50,8 @@ const processOptionsForSymbol = (symbol, centerLtp) => {
     }
 
     const strikes = {};
+   
+    
 
     symbolOptions.forEach(option => {
         // Fallbacks for common JSON key variations
@@ -65,6 +68,12 @@ const processOptionsForSymbol = (symbol, centerLtp) => {
                 strike: strike,
                 ceLtp: null,
                 peLtp: null,
+                ceOi: null,
+                peOi: null,
+                ceBids: [],
+                peBids: [],
+                ceAsks: [],
+                peAsks: [],
             };
         }
 
@@ -114,18 +123,19 @@ const processOptionsForSymbol = (symbol, centerLtp) => {
         }
     });
 
-    return { initialData, secidToStrikeMap, atmStrike };
+    return { initialData, secidToStrikeMap, atmStrike, expiryDate: nextExpiry };
 };
 
-export function useOptionData(symbol) {
+export function useOptionData(symbol, passedCenterLtp = null, enableSubscription = true) {
     const queryClient = useQueryClient();
+    const { updateItemLtp } = useBasket();
 
     const secId = MultiTradeInstrumentIDs[symbol];
     const { data: marketData } = useMarketData(secId);
     const ltp = marketData?.ltp;
 
     // Freeze the LTP used for centering so we don't re-render/re-subscribe continuously
-    const [centerLtp, setCenterLtp] = useState(ltp || null);
+    const [centerLtp, setCenterLtp] = useState(passedCenterLtp || ltp || null);
 
     useEffect(() => {
         if (ltp && !centerLtp) {
@@ -135,19 +145,31 @@ export function useOptionData(symbol) {
 
     const queryKey = useMemo(() => ['optionChain', symbol, centerLtp], [symbol, centerLtp]);
 
-    const { initialData, secidToStrikeMap, atmStrike } = useMemo(
+    const { initialData, secidToStrikeMap, atmStrike, expiryDate } = useMemo(
         () => processOptionsForSymbol(symbol, centerLtp),
         [symbol, centerLtp]
     );
+
+     const strikeDataMap = useMemo(() => {
+        const map = {};
+        initialData.forEach(d => { map[d.strike] = d; });
+        return map;
+    }, [initialData]);
+    
+    // State used to force a refresh/reconnect
+    const [refreshCount, setRefreshCount] = useState(0);
+    const refetch = () => {
+        setRefreshCount(prev => prev + 1);
+    };
 
     const wsRef = useRef(null);
     const reconnectTimeoutRef = useRef(null);
 
     useEffect(() => {
-        if (!symbol) return;
+        if (!symbol || !enableSubscription) return;
 
         function connect() {
-            console.log('Connecting to Option Chain WebSocket...');
+            
             const ws = new WebSocket('wss://ctrade.jainam.in:31102');
             wsRef.current = ws;
 
@@ -161,7 +183,7 @@ export function useOptionData(symbol) {
                     setTimeout(() => {
                         if (wsRef.current?.readyState !== WebSocket.OPEN) return;
                         const strikeInfo = secidToStrikeMap[secid];
-                        const option = initialData.find(d => d.strike === strikeInfo.strike);
+                        const option = strikeDataMap[strikeInfo.strike];
                         const exc = strikeInfo.type === 'CE' ? option.ceExc : option.peExc;
 
                         const payload = { Message: 'Broadcast', EXC: exc, SECID: secid };
@@ -176,16 +198,33 @@ export function useOptionData(symbol) {
                     const secId = String(data.SECID); // Use String to prevent ID mismatch
                     const strikeInfo = secidToStrikeMap[secId];
 
-                    const ltp = parseFloat(data.LTP || data.ltp);
+                    const ltp = parseFloat(data.LTP !== undefined ? data.LTP : data.ltp);
+                    const oi = parseFloat(data.OI !== undefined ? data.OI : data.oi);
+                    const bids =  data.B;
+                    const asks =data.A;
 
-                    if (strikeInfo && !isNaN(ltp)) {
-                        queryClient.setQueryData(queryKey, (oldData) =>
-                            oldData?.map(item =>
-                                item.strike === strikeInfo.strike
-                                    ? { ...item, [strikeInfo.type === 'CE' ? 'ceLtp' : 'peLtp']: ltp }
-                                    : item
-                            )
-                        );
+                    if (strikeInfo && (!isNaN(ltp) || !isNaN(oi) || bids || asks)) {
+                        const strike = strikeInfo.strike;
+
+                        // Send live ticks to update basket items
+                        if (!isNaN(ltp)) {
+                            updateItemLtp(symbol, strike, strikeInfo.type, ltp);
+                        }
+
+                        queryClient.setQueryData(queryKey, (oldData) => {
+                            if (!oldData) return oldData;
+                            return oldData.map(item => {
+                                if (item.strike === strike) {
+                                    const updatedItem = { ...item };
+                                    if (!isNaN(ltp)) updatedItem[strikeInfo.type === 'CE' ? 'ceLtp' : 'peLtp'] = ltp;
+                                    if (!isNaN(oi)) updatedItem[strikeInfo.type === 'CE' ? 'ceOi' : 'peOi'] = oi;
+                                    if (bids) updatedItem[strikeInfo.type === 'CE' ? 'ceBids' : 'peBids'] = bids;
+                                    if (asks) updatedItem[strikeInfo.type === 'CE' ? 'ceAsks' : 'peAsks'] = asks;
+                                    return updatedItem;
+                                }
+                                return item;
+                            });
+                        });
                     }
                 }
             };
@@ -206,7 +245,7 @@ export function useOptionData(symbol) {
                 wsRef.current.close();
             }
         };
-    }, [symbol, queryClient, queryKey, initialData, secidToStrikeMap]);
+    }, [symbol, queryClient, queryKey, initialData, secidToStrikeMap, refreshCount, enableSubscription, updateItemLtp]);
 
     const queryResult = useQuery({
         queryKey,
@@ -219,6 +258,8 @@ export function useOptionData(symbol) {
     return {
         ...queryResult,
         atmStrike,
-        centerLtp
+        centerLtp,
+        refetch,
+        expiryDate
     };
 }

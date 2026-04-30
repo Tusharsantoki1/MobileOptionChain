@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBasket } from '../context/BasketContext';
 import { MultiTradeInstrumentIDs } from '../data/instrumentid';
 import allOptions from '../data/multi_trade_response_data.json';
+import { useMarketContext } from './marketSocket';
 import { useMarketData } from './useMarketData';
 
 const monthMap = {
@@ -25,33 +26,28 @@ const parseExpiryDate = (dateStr) => {
     return null;
 };
 
-const getNextExpiry = (symbolOptions) => {
-    const expiries = [...new Set(symbolOptions.map(opt => opt.expiry_date).filter(Boolean))];
-
-    if (expiries.length === 0) return null;
-
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0); // Use UTC for comparison
-
-    // Sort and find the first expiry date that is today or in the future
-    const sortedExpiries = expiries.sort((a, b) => parseExpiryDate(a) - parseExpiryDate(b));
-    return sortedExpiries.find(exp => parseExpiryDate(exp) >= today) || sortedExpiries[0];
-};
-
 // Helper to process the raw options data into a structured format
-const processOptionsForSymbol = (symbol, centerLtp) => {
+const processOptionsForSymbol = (symbol, centerLtp, selectedExpiry) => {
     // Filter options for the given symbol
     let symbolOptions = allOptions.filter(opt => opt.symbol === symbol);
 
-    // 1. Filter by the next upcoming expiry to drastically reduce data size
-    const nextExpiry = getNextExpiry(symbolOptions);
-    if (nextExpiry) {
-        symbolOptions = symbolOptions.filter(opt => opt.expiry_date === nextExpiry);
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    
+    const expiries = [...new Set(symbolOptions.map(opt => opt.expiry_date).filter(Boolean))];
+    const availableExpiries = expiries
+        .filter(exp => parseExpiryDate(exp) >= today)
+        .sort((a, b) => parseExpiryDate(a) - parseExpiryDate(b));
+
+    const nextExpiry = availableExpiries[0];
+    const activeExpiry = selectedExpiry || nextExpiry;
+
+    // 1. Filter by the selected/upcoming expiry to drastically reduce data size
+    if (activeExpiry) {
+        symbolOptions = symbolOptions.filter(opt => opt.expiry_date === activeExpiry);
     }
 
     const strikes = {};
-   
-    
 
     symbolOptions.forEach(option => {
         // Fallbacks for common JSON key variations
@@ -107,7 +103,7 @@ const processOptionsForSymbol = (symbol, centerLtp) => {
         // Calculate start and end index for the slice
         const startIndex = Math.max(0, middleIndex - 50);
         const endIndex = Math.min(allStrikeData.length, middleIndex + 51); // 50 before + ATM + 50 after
-        
+
         initialData = allStrikeData.slice(startIndex, endIndex);
     }
 
@@ -123,12 +119,13 @@ const processOptionsForSymbol = (symbol, centerLtp) => {
         }
     });
 
-    return { initialData, secidToStrikeMap, atmStrike, expiryDate: nextExpiry };
+    return { initialData, secidToStrikeMap, atmStrike, expiryDate: activeExpiry, availableExpiries };
 };
 
-export function useOptionData(symbol, passedCenterLtp = null, enableSubscription = true) {
+export function useOptionData(symbol, passedCenterLtp = null, enableSubscription = true, selectedExpiry = null) {
     const queryClient = useQueryClient();
     const { updateItemLtp } = useBasket();
+    const { subscribe, addSymbols } = useMarketContext(); // ← shared WS
 
     const secId = MultiTradeInstrumentIDs[symbol];
     const { data: marketData } = useMarketData(secId);
@@ -143,109 +140,85 @@ export function useOptionData(symbol, passedCenterLtp = null, enableSubscription
         }
     }, [ltp, centerLtp]);
 
-    const queryKey = useMemo(() => ['optionChain', symbol, centerLtp], [symbol, centerLtp]);
+    const queryKey = useMemo(() => ['optionChain', symbol, centerLtp, selectedExpiry], [symbol, centerLtp, selectedExpiry]);
 
-    const { initialData, secidToStrikeMap, atmStrike, expiryDate } = useMemo(
-        () => processOptionsForSymbol(symbol, centerLtp),
-        [symbol, centerLtp]
+    const { initialData, secidToStrikeMap, atmStrike, expiryDate, availableExpiries } = useMemo(
+        () => processOptionsForSymbol(symbol, centerLtp, selectedExpiry),
+        [symbol, centerLtp, selectedExpiry]
     );
 
-     const strikeDataMap = useMemo(() => {
+    const strikeDataMap = useMemo(() => {
         const map = {};
         initialData.forEach(d => { map[d.strike] = d; });
         return map;
     }, [initialData]);
-    
+
     // State used to force a refresh/reconnect
     const [refreshCount, setRefreshCount] = useState(0);
     const refetch = () => {
         setRefreshCount(prev => prev + 1);
     };
 
-    const wsRef = useRef(null);
-    const reconnectTimeoutRef = useRef(null);
-
+    // ── Use shared WebSocket via MarketContext ──────────────────────────────
     useEffect(() => {
         if (!symbol || !enableSubscription) return;
 
-        function connect() {
-            
-            const ws = new WebSocket('wss://ctrade.jainam.in:31102');
-            wsRef.current = ws;
+        // 1. Tell the shared WS to request broadcast for all option secids
+        const items = Object.keys(secidToStrikeMap).map((secid) => {
+            const strikeInfo = secidToStrikeMap[secid];
+            const option = strikeDataMap[strikeInfo.strike];
+            const exc = strikeInfo.type === 'CE' ? option?.ceExc : option?.peExc;
+            return { exc: exc || 'NSECM', secId: secid };
+        });
 
-            ws.onopen = () => {
-                console.log('Option Chain WebSocket Connected');
-                if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+        addSymbols(items);
 
-                // Subscribe to all relevant secids for the symbol
-                // Add a small delay between sends to prevent WebSocket rate-limiting/disconnects
-                Object.keys(secidToStrikeMap).forEach((secid, index) => {
-                    setTimeout(() => {
-                        if (wsRef.current?.readyState !== WebSocket.OPEN) return;
-                        const strikeInfo = secidToStrikeMap[secid];
-                        const option = strikeDataMap[strikeInfo.strike];
-                        const exc = strikeInfo.type === 'CE' ? option.ceExc : option.peExc;
+        // 2. Subscribe to ticks for each secid via the shared listener system
+        const unsubscribers = [];
 
-                        const payload = { Message: 'Broadcast', EXC: exc, SECID: secid };
-                        wsRef.current.send(JSON.stringify(payload));
-                    }, index * 10);
-                });
-            };
+        Object.keys(secidToStrikeMap).forEach((secid) => {
+            const unsub = subscribe(secid, (tick) => {
+                const strikeInfo = secidToStrikeMap[secid];
+                if (!strikeInfo) return;
 
-            ws.onmessage = (event) => {
-                const data = JSON.parse(event.data);
-                if (data.Message === 'Broadcast' && data.SECID) {
-                    const secId = String(data.SECID); // Use String to prevent ID mismatch
-                    const strikeInfo = secidToStrikeMap[secId];
+                const ltpVal = tick.ltp;
+                const oiVal = tick.oi;
+                const bids = tick.bids;
+                const asks = tick.asks;
 
-                    const ltp = parseFloat(data.LTP !== undefined ? data.LTP : data.ltp);
-                    const oi = parseFloat(data.OI !== undefined ? data.OI : data.oi);
-                    const bids =  data.B;
-                    const asks =data.A;
+                if (isNaN(ltpVal) && isNaN(oiVal) && !bids && !asks) return;
 
-                    if (strikeInfo && (!isNaN(ltp) || !isNaN(oi) || bids || asks)) {
-                        const strike = strikeInfo.strike;
+                const strike = strikeInfo.strike;
 
-                        // Send live ticks to update basket items
-                        if (!isNaN(ltp)) {
-                            updateItemLtp(symbol, strike, strikeInfo.type, ltp);
-                        }
-
-                        queryClient.setQueryData(queryKey, (oldData) => {
-                            if (!oldData) return oldData;
-                            return oldData.map(item => {
-                                if (item.strike === strike) {
-                                    const updatedItem = { ...item };
-                                    if (!isNaN(ltp)) updatedItem[strikeInfo.type === 'CE' ? 'ceLtp' : 'peLtp'] = ltp;
-                                    if (!isNaN(oi)) updatedItem[strikeInfo.type === 'CE' ? 'ceOi' : 'peOi'] = oi;
-                                    if (bids) updatedItem[strikeInfo.type === 'CE' ? 'ceBids' : 'peBids'] = bids;
-                                    if (asks) updatedItem[strikeInfo.type === 'CE' ? 'ceAsks' : 'peAsks'] = asks;
-                                    return updatedItem;
-                                }
-                                return item;
-                            });
-                        });
-                    }
+                // Send live ticks to update basket items
+                if (!isNaN(ltpVal)) {
+                    updateItemLtp(symbol, strike, strikeInfo.type, ltpVal);
                 }
-            };
 
-            ws.onerror = (err) => console.error('Option Chain WebSocket Error', err);
-            ws.onclose = () => {
-                console.log('Option Chain WebSocket Closed. Reconnecting in 3s...');
-                reconnectTimeoutRef.current = setTimeout(connect, 3000);
-            };
-        }
+                queryClient.setQueryData(queryKey, (oldData) => {
+                    if (!oldData) return oldData;
+                    return oldData.map(item => {
+                        if (item.strike === strike) {
+                            const updatedItem = { ...item };
+                            if (!isNaN(ltpVal)) updatedItem[strikeInfo.type === 'CE' ? 'ceLtp' : 'peLtp'] = ltpVal;
+                            if (!isNaN(oiVal)) updatedItem[strikeInfo.type === 'CE' ? 'ceOi' : 'peOi'] = oiVal;
+                            if (bids) updatedItem[strikeInfo.type === 'CE' ? 'ceBids' : 'peBids'] = bids;
+                            if (asks) updatedItem[strikeInfo.type === 'CE' ? 'ceAsks' : 'peAsks'] = asks;
+                            return updatedItem;
+                        }
+                        return item;
+                    });
+                });
+            });
 
-        connect();
+            unsubscribers.push(unsub);
+        });
 
+        // 3. Cleanup: unsubscribe all on unmount or dependency change
         return () => {
-            if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
-            if (wsRef.current) {
-                wsRef.current.onclose = null;
-                wsRef.current.close();
-            }
+            unsubscribers.forEach(unsub => unsub());
         };
-    }, [symbol, queryClient, queryKey, initialData, secidToStrikeMap, refreshCount, enableSubscription, updateItemLtp]);
+    }, [symbol, queryClient, queryKey, secidToStrikeMap, strikeDataMap, refreshCount, enableSubscription, updateItemLtp, subscribe, addSymbols]);
 
     const queryResult = useQuery({
         queryKey,
@@ -260,6 +233,7 @@ export function useOptionData(symbol, passedCenterLtp = null, enableSubscription
         atmStrike,
         centerLtp,
         refetch,
-        expiryDate
+        expiryDate,
+        availableExpiries
     };
 }

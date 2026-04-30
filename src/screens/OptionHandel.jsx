@@ -1,28 +1,49 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import LtpDisplay from '../components/LtpDisplay';
+import MarketDepth from '../components/MarketDepth';
 import { useBasket } from '../context/BasketContext';
-import { useOptionData } from '../hooks/useOptionData';
+import allOptions from '../data/multi_trade_response_data.json';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const OptionHandel = () => {
+  console.log('====================================');
+  console.log("OptionHandel.jsx");
+  console.log('====================================');
   const route = useRoute();
   const navigation = useNavigation();
-  const { symbol, optionData: initialOptionData, centerLtp: passedCenterLtp } = route.params || {};
-  const { data: optionChainData, isLoading, isError, atmStrike, centerLtp, expiryDate } = useOptionData(symbol, passedCenterLtp, false);
+  const queryClient = useQueryClient();
 
+  const { symbol, optionData: initialOptionData, centerLtp: passedCenterLtp, selectedType: initialSelectedType, selectedExpiry } = route.params || {};
+  const expiryDate = selectedExpiry || initialOptionData?.expiry || '';
 
-
-  // Find the live updating data for this specific strike from the optionChainData
-  const liveOptionData = optionChainData?.find(
-    (item) => item.strike === initialOptionData?.strike
-  ) || initialOptionData;
+  // ── Look up the raw option record to get security_description & secid ───
+  const optionSecurityInfo = useMemo(() => {
+    const strike = initialOptionData?.strike;
+    if (!strike || !symbol) return {};
+    const ceRecord = allOptions.find(
+      o => o.symbol === symbol && String(o.strike_price) === String(strike) && o.option_type === 'CE' && (!expiryDate || o.expiry === expiryDate || o.expiry_date === expiryDate)
+    );
+    const peRecord = allOptions.find(
+      o => o.symbol === symbol && String(o.strike_price) === String(strike) && o.option_type === 'PE' && (!expiryDate || o.expiry === expiryDate || o.expiry_date === expiryDate)
+    );
+    return {
+      ceSecid:  ceRecord?.security_id,
+      peSecid:  peRecord?.security_id,
+      ceSecDesc: ceRecord?.security_description,
+      peSecDesc: peRecord?.security_description,
+      ceExchange: ceRecord?.exchange, // e.g. "NSEFO" or "BSEFO"
+      peExchange: peRecord?.exchange,
+    };
+  }, [symbol, initialOptionData?.strike, expiryDate]);
 
   // State to track whether Call (CE) or Put (PE) is selected
-  const [selectedType, setSelectedType] = useState('CE');
+  const [selectedType, setSelectedType] = useState(initialSelectedType || 'CE');
 
   // 1. Create a shared value for Reanimated (runs on UI thread)
   const translateY = useSharedValue(SCREEN_HEIGHT);
@@ -88,12 +109,21 @@ const OptionHandel = () => {
 
   // Handle adding to basket
   const handleAddBasket = (side) => {
-    const ltp = selectedType === 'CE' ? liveOptionData?.ceLtp : liveOptionData?.peLtp;
+    // Get the secid for the selected option
+    const secid = selectedType === 'CE' ? optionSecurityInfo.ceSecid : optionSecurityInfo.peSecid;
+    
+    // Read the *live* price directly from the cache instantly without re-rendering!
+    const liveData = queryClient.getQueryData(['marketData', String(secid)]) || queryClient.getQueryData(['marketData', Number(secid)]);
+    
+    // Fallback to initial data if not currently in cache
+    const initialLtp = selectedType === 'CE' ? initialOptionData?.ceLtp : initialOptionData?.peLtp;
+    const ltp = liveData?.ltp ?? initialLtp;
+
     const lotSize = 1; // Automatic 1 lot size
 
     const order = {
       symbol,
-      strike: liveOptionData?.strike,
+      strike: initialOptionData?.strike,
       type: selectedType,
       side, // 'Buy' or 'Sell'
       lotSize,
@@ -103,40 +133,29 @@ const OptionHandel = () => {
     addToBasket(order);
   };
 
-  // Helper function to guarantee exactly 5 rows are always shown
-  const getPaddedData = (dataArray) => {
-    const arr = Array.isArray(dataArray) ? dataArray : [];
-    const padded = [...arr];
-    while (padded.length < 5) {
-      padded.push({ P: '--', Q: '--', C: '--' });
-    }
-    return padded.slice(0, 5);
-  };
-
-  const currentBids = getPaddedData(selectedType === 'CE' ? liveOptionData?.ceBids : liveOptionData?.peBids);
-  const currentAsks = getPaddedData(selectedType === 'CE' ? liveOptionData?.ceAsks : liveOptionData?.peAsks);
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={styles.overlay}>
-        <Pressable style={styles.background} onPress={closeSheet} />
+        <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} style={styles.background} onPress={closeSheet} />
         <GestureDetector gesture={panGesture}>
           <Animated.View style={[styles.bottomSheet, animatedStyle]}>
             <View style={styles.dragHandleContainer}>
               <View style={styles.dragHandle} />
             </View>
             <Text style={styles.title}>
-              {symbol} {expiryDate ? `${expiryDate.substring(0, 5)} ` : ''}{liveOptionData?.strike ? parseInt(liveOptionData.strike) : ''}
+              {symbol} {expiryDate ? `${expiryDate.substring(0, 5)} ` : ''}{initialOptionData?.strike ? parseInt(initialOptionData.strike) : ''}
             </Text>
 
             <View style={styles.toggleContainer}>
               <Pressable
+                hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                 style={[styles.toggleButton, selectedType === 'CE' && styles.activeToggle]}
                 onPress={() => setSelectedType('CE')}
               >
                 <Text style={[styles.toggleText, selectedType === 'CE' && styles.activeToggleText]}>Call (CE)</Text>
               </Pressable>
               <Pressable
+                hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                 style={[styles.toggleButton, selectedType === 'PE' && styles.activeToggle]}
                 onPress={() => setSelectedType('PE')}
               >
@@ -144,63 +163,62 @@ const OptionHandel = () => {
               </Pressable>
             </View>
 
-            <Text style={[styles.info, selectedType === 'CE' && styles.activeInfo]}>CE LTP: {liveOptionData?.ceLtp?.toFixed(2) ?? 'N/A'}</Text>
-            <Text style={[styles.info, selectedType === 'PE' && styles.activeInfo]}>PE LTP: {liveOptionData?.peLtp?.toFixed(2) ?? 'N/A'}</Text>
+            <LtpDisplay
+              ceSecid={optionSecurityInfo.ceSecid}
+              peSecid={optionSecurityInfo.peSecid}
+              initialCeLtp={initialOptionData?.ceLtp}
+              initialPeLtp={initialOptionData?.peLtp}
+              selectedType={selectedType}
+            />
 
             {/* Market Depth UI */}
-            <View style={styles.depthContainer}>
-              <View style={styles.depthColumn}>
-                <View style={styles.depthHeader}>
-                  <Text style={[styles.depthHeaderText, { flex: 1 }]}>Ord</Text>
-                  <Text style={[styles.depthHeaderText, { flex: 1.5 }]}>Qty</Text>
-                  <Text style={[styles.depthHeaderText, { flex: 1.5, textAlign: 'right' }]}>Bid</Text>
-                </View>
-                {currentBids.map((bid, index) => (
-                  <View key={`bid-${index}`} style={styles.depthRow}>
-                    <Text style={[styles.bidText, { flex: 1 }]}>{bid.C || '--'}</Text>
-                    <Text style={[styles.bidText, { flex: 1.5 }]}>{bid.Q || '--'}</Text>
-                    <Text style={[styles.bidText, { flex: 1.5, textAlign: 'right' }]}>{bid.P || '--'}</Text>
-                  </View>
-                ))}
-              </View>
-              <View style={styles.depthColumn}>
-                <View style={styles.depthHeader}>
-                  <Text style={[styles.depthHeaderText, { flex: 1.5 }]}>Ask</Text>
-                  <Text style={[styles.depthHeaderText, { flex: 1.5, textAlign: 'right' }]}>Qty</Text>
-                  <Text style={[styles.depthHeaderText, { flex: 1, textAlign: 'right' }]}>Ord</Text>
-                </View>
-                {currentAsks.map((ask, index) => (
-                  <View key={`ask-${index}`} style={styles.depthRow}>
-                    <Text style={[styles.askText, { flex: 1.5 }]}>{ask.P || '--'}</Text>
-                    <Text style={[styles.askText, { flex: 1.5, textAlign: 'right' }]}>{ask.Q || '--'}</Text>
-                    <Text style={[styles.askText, { flex: 1, textAlign: 'right' }]}>{ask.C || '--'}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
+            <MarketDepth
+              secid={selectedType === 'CE' ? optionSecurityInfo.ceSecid : optionSecurityInfo.peSecid}
+              initialBids={selectedType === 'CE' ? initialOptionData?.ceBids : initialOptionData?.peBids}
+              initialAsks={selectedType === 'CE' ? initialOptionData?.ceAsks : initialOptionData?.peAsks}
+            />
 
             <View style={styles.actionContainer}>
               <View style={styles.buySellContainer}>
                 {/* Buy Group */}
                 <View style={styles.actionGroup}>
-                  <Pressable style={[styles.groupedButton, styles.buyButton]}>
+                  <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} style={[styles.groupedButton, styles.buyButton]}>
                     <Text style={styles.buttonText}>Buy</Text>
                   </Pressable>
-                  <Pressable style={[styles.groupedButton, styles.basketBuy]} onPress={() => handleAddBasket('Buy')}>
+                  <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} style={[styles.groupedButton, styles.basketBuy]} onPress={() => handleAddBasket('Buy')}>
                     <Text style={styles.buttonText}>B</Text>
                   </Pressable>
                 </View>
                 {/* Sell Group */}
                 <View style={styles.actionGroup}>
-                  <Pressable style={[styles.groupedButton, styles.sellButton]}>
+                  <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} style={[styles.groupedButton, styles.sellButton]}>
                     <Text style={styles.buttonText}>Sell</Text>
                   </Pressable>
-                  <Pressable style={[styles.groupedButton, styles.basketSell]} onPress={() => handleAddBasket('Sell')}>
+                  <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} style={[styles.groupedButton, styles.basketSell]} onPress={() => handleAddBasket('Sell')}>
                     <Text style={styles.buttonText}>B</Text>
                   </Pressable>
                 </View>
               </View>
-              <Pressable style={[styles.button, styles.chartButton]} onPress={() => navigation.navigate('Chart', { symbol })}>
+              <Pressable
+                hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                style={[styles.button, styles.chartButton]}
+                onPress={() => {
+                  // Determine which side is selected and pass its details
+                  const isCE = selectedType === 'CE';
+                  const secid    = isCE ? optionSecurityInfo.ceSecid    : optionSecurityInfo.peSecid;
+                  const secDesc  = isCE ? optionSecurityInfo.ceSecDesc  : optionSecurityInfo.peSecDesc;
+                  const exchange = isCE ? optionSecurityInfo.ceExchange : optionSecurityInfo.peExchange;
+                  navigation.navigate('Chart', {
+                    symbol:          secDesc || symbol,  // e.g. "NIFTY26MAY24100CE"
+                    id:              secid   || '',
+                    isFNO:           true,
+                    fnoExchange:     exchange || 'NSEFO', // raw exchange string from JSON
+                    optionType:      selectedType,
+                    strike:          initialOptionData?.strike,
+                    underlyingSymbol: symbol,
+                  });
+                }}
+              >
                 <Text style={styles.buttonText}>Chart</Text>
               </Pressable>
             </View>
@@ -255,15 +273,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 20,
   },
-  info: {
-    fontSize: 16,
-    marginBottom: 5,
-    color: '#666',
-  },
-  activeInfo: {
-    color: '#000',
-    fontWeight: 'bold',
-  },
   toggleContainer: {
     flexDirection: 'row',
     backgroundColor: '#f0f0f0',
@@ -289,39 +298,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
     fontWeight: '600',
-  },
-  depthContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: 10,
-    gap: 15,
-  },
-  depthColumn: {
-    flex: 1,
-  },
-  depthHeader: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderColor: '#ddd',
-    paddingBottom: 5,
-    marginBottom: 5,
-  },
-  depthHeaderText: {
-    fontSize: 12,
-    color: '#666',
-    fontWeight: 'bold',
-  },
-  depthRow: {
-    flexDirection: 'row',
-    marginBottom: 4,
-  },
-  bidText: {
-    fontSize: 13,
-    color: '#4caf50',
-  },
-  askText: {
-    fontSize: 13,
-    color: '#f44336',
   },
   activeToggleText: {
     color: 'black',
@@ -358,7 +334,7 @@ const styles = StyleSheet.create({
   },
   basketBuy: {
     flex: 1, // Takes up 25% of the group
-    backgroundColor: '#388e3c', // Slightly darker green
+    backgroundColor: '#ff9800', // Slightly darker green
     borderLeftWidth: 1,
     borderLeftColor: 'rgba(255, 255, 255, 0.3)', // Subtle divider
   },
@@ -368,7 +344,7 @@ const styles = StyleSheet.create({
   },
   basketSell: {
     flex: 1, // Takes up 25% of the group
-    backgroundColor: '#d32f2f', // Slightly darker red
+    backgroundColor: '#ff9800', // Slightly darker red
     borderLeftWidth: 1,
     borderLeftColor: 'rgba(255, 255, 255, 0.3)', // Subtle divider
   },

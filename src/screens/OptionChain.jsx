@@ -1,86 +1,79 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import OptionRow from '../components/OptionRow';
 import { useBasket } from '../context/BasketContext';
 import { useMarketData } from '../hooks/useMarketData';
 import { useOptionData } from '../hooks/useOptionData';
 
-
-const OptionRow = React.memo(({ item, atmStrike, navigation, symbol, centerLtp }) => {
-    const isAtm = item.strike === atmStrike;
-    const handlePress = () => {
-        navigation.navigate('OptionHandel', {
-            symbol: symbol,
-            optionData: item,
-            centerLtp: centerLtp
-        });
-    };
-    return (
-        <Pressable onPress={handlePress} style={[styles.row, isAtm && styles.atmRow]}>
-            <View style={styles.column}>
-                <Text style={[styles.cellText, isAtm && styles.atmText]}>
-                    {item.ceOi != null ? (item.ceOi / 100000).toFixed(2) : '--'}
-                </Text>
-            </View>
-            <View style={styles.column}>
-                <Text style={[styles.cellText, isAtm && styles.atmText]}>{item.ceLtp?.toFixed(2) ?? '--'}</Text>
-            </View>
-            <View style={styles.strikeColumn}>
-                <Text style={[styles.cellText, styles.strikeText, isAtm && styles.atmText]}>{item.strike}</Text>
-            </View>
-            <View style={styles.column}>
-                <Text style={[styles.cellText, isAtm && styles.atmText]}>{item.peLtp?.toFixed(2) ?? '--'}</Text>
-            </View>
-            <View style={styles.column}>
-                <Text style={[styles.cellText, isAtm && styles.atmText]}>
-                    {item.peOi != null ? (item.peOi / 100000).toFixed(2) : '--'}
-                </Text>
-            </View>
-        </Pressable>
-    );
-}, (prevProps, nextProps) => {
-    const wasAtm = prevProps.item.strike === prevProps.atmStrike;
-    const isAtm = nextProps.item.strike === nextProps.atmStrike;
-    if (wasAtm !== isAtm) {
-        return false; // Re-render if ATM status for this row changes
-    }
-
-    // Only re-render if data for this specific row changes.
-    return prevProps.item.ceLtp === nextProps.item.ceLtp &&
-        prevProps.item.peLtp === nextProps.item.peLtp &&
-        prevProps.item.ceOi === nextProps.item.ceOi &&
-        prevProps.item.peOi === nextProps.item.peOi;
-});
-
 const OptionChain = () => {
+ 
     const navigation = useNavigation();
     const route = useRoute();
     const { symbol, id } = route.params;
 
-    const { data: optionChainData, isLoading, isError, atmStrike, centerLtp, refetch, expiryDate } = useOptionData(symbol);
+    const [selectedExpiry, setSelectedExpiry] = useState(null);
+
+    const { data: optionChainData, isLoading, isError, atmStrike, centerLtp, refetch, expiryDate, availableExpiries } = useOptionData(symbol, null, true, selectedExpiry);
     const { data: marketData } = useMarketData(id);
     const { basketItems } = useBasket();
 
-    const renderRow = ({ item }) => <OptionRow item={item} atmStrike={atmStrike} navigation={navigation} symbol={symbol} centerLtp={centerLtp} />;
+    const activeExpiry = selectedExpiry || expiryDate;
+
+    const renderRow = useCallback(({ item }) => (
+        <OptionRow
+            item={item}
+            atmStrike={atmStrike}
+            navigation={navigation}
+            symbol={symbol}
+            centerLtp={centerLtp}
+            activeExpiry={activeExpiry}
+        />
+    ), [atmStrike, navigation, symbol, centerLtp, activeExpiry]);
 
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.topBar}>
-                <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
+                <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} onPress={() => navigation.goBack()} style={styles.backButton}>
                     <Text style={{ color: 'white' }}>Back</Text>
                 </Pressable>
                 <Text style={styles.title}>
                     {symbol} {expiryDate ? expiryDate.substring(0, 5) : ''}
                 </Text>
                 <View style={{ flex: 1 }} />
-                <Pressable onPress={() => navigation.navigate('OptionBasket')} style={styles.basketButton}>
+                <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} onPress={() => navigation.navigate('OptionBasket')} style={styles.basketButton}>
                     <Text style={{ color: 'white', fontWeight: 'bold' }}>Basket {basketItems.length > 0 ? `(${basketItems.length})` : ''}</Text>
                 </Pressable>
-                <Pressable onPress={refetch} style={styles.refreshButton}>
+                <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} onPress={refetch} style={styles.refreshButton}>
                     <Text style={{ color: 'white' }}>Refresh</Text>
                 </Pressable>
             </View>
+
+            {availableExpiries && availableExpiries.length > 0 && (
+                <View style={styles.expiryContainer}>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                        {availableExpiries.map(exp => (
+                            <Pressable
+                                hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                                key={exp}
+                                style={[
+                                    styles.expiryButton,
+                                    (selectedExpiry === exp || (!selectedExpiry && expiryDate === exp)) && styles.activeExpiryButton
+                                ]}
+                                onPress={() => setSelectedExpiry(exp)}
+                            >
+                                <Text style={[
+                                    styles.expiryText,
+                                    (selectedExpiry === exp || (!selectedExpiry && expiryDate === exp)) && styles.activeExpiryText
+                                ]}>
+                                    {exp}
+                                </Text>
+                            </Pressable>
+                        ))}
+                    </ScrollView>
+                </View>
+            )}
 
             <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
                 <View style={{ flex: 1 }}>
@@ -152,10 +145,13 @@ const styles = StyleSheet.create({
     refreshButton: { padding: 10, backgroundColor: "#0288d1", borderRadius: 5, marginLeft: 10 },
     title: { fontSize: 18, fontWeight: 'bold' },
 
+    expiryContainer: { paddingVertical: 10, paddingHorizontal: 5, backgroundColor: 'white', borderBottomWidth: 1, borderColor: '#eee' },
+    expiryButton: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 20, backgroundColor: '#f0f0f0', marginHorizontal: 5 },
+    activeExpiryButton: { backgroundColor: '#0288d1' },
+    expiryText: { color: '#333', fontWeight: '500' },
+    activeExpiryText: { color: 'white', fontWeight: 'bold' },
+
     headerRow: { flexDirection: 'row', backgroundColor: '#f8f9fa', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#ccc' },
-    row: { flexDirection: 'row', height: 48, alignItems: 'center', borderBottomWidth: 0.5, borderBottomColor: '#e0e0e0' },
-    atmRow: { backgroundColor: '#e3f2fd' },
-    atmText: { color: '#0288d1', fontWeight: 'bold' },
 
     scrollContent: { minWidth: '100%' },
     column: { width: 90, alignItems: 'center', justifyContent: 'center' },
@@ -163,9 +159,6 @@ const styles = StyleSheet.create({
 
     headerText: { fontWeight: 'bold', fontSize: 16, color: '#333' },
     subHeaderText: { fontSize: 12, color: '#666', marginTop: 2 },
-
-    cellText: { fontSize: 15, color: '#333' },
-    strikeText: { fontWeight: 'bold', color: '#000' },
 
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     errorText: { color: 'red', fontSize: 16 }

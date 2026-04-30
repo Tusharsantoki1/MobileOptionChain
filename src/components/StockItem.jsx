@@ -20,6 +20,7 @@ function StockItem({ id, name }) {
             {/* Right side: Action Buttons */}
             <View style={styles.actionContainer}>
                 <Pressable
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     style={({ pressed }) => [
                         styles.button,
                         styles.chartButton,
@@ -31,6 +32,7 @@ function StockItem({ id, name }) {
                 </Pressable>
 
                 <Pressable
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     style={({ pressed }) => [
                         styles.button,
                         styles.optionButton,

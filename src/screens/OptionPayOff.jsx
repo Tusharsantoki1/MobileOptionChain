@@ -41,12 +41,12 @@ const OptionPayOff = () => {
     const strikes = filteredBasketItems.map(item => Number(item.strike));
     const minStrike = Math.min(...strikes);
     const maxStrike = Math.max(...strikes);
-    
+
     // Add a margin to the left and right of our outer strikes
     const margin = Math.max((maxStrike - minStrike) * 2, minStrike * 0.2);
     const startPrice = Math.max(0, minStrike - margin);
     const endPrice = maxStrike + margin;
-    
+
     const steps = 1000;
     const stepSize = (endPrice - startPrice) / steps;
 
@@ -56,7 +56,7 @@ const OptionPayOff = () => {
 
     for (let i = 0; i <= steps; i++) {
       const currentPrice = startPrice + (i * stepSize);
-      
+
       // Sum up the P&L for each filtered leg in the basket at the `currentPrice`
       const totalPnL = filteredBasketItems.reduce((total, item) => {
         const strike = Number(item.strike);
@@ -102,7 +102,7 @@ const OptionPayOff = () => {
 
         let intrinsicValue = isCE ? Math.max(0, price - strike) : Math.max(0, strike - price);
         let legPnL = isBuy ? (intrinsicValue - ltp) : (ltp - intrinsicValue);
-        
+
         return total + (legPnL * numberOfLots * quantityPerLot);
       }, 0);
     };
@@ -136,6 +136,8 @@ const OptionPayOff = () => {
 
     if (netPeQty < 0) {
       displayMaxLoss = 'Unlimited';
+    } else if (netPeQty > 0) {
+      displayMaxProfit = 'Unlimited';
     }
 
     const foundBreakevens = [];
@@ -346,11 +348,11 @@ const OptionPayOff = () => {
           })}
         </View>
       )}
- 
 
-      <WebView 
-        originWhitelist={['*']} 
-        source={{ html }} 
+
+      <WebView
+        originWhitelist={['*']}
+        source={{ html }}
         style={styles.webviewContainer}
         javaScriptEnabled={true}
         domStorageEnabled={true}

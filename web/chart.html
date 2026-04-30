@@ -17,11 +17,26 @@
 
   <script>
     // ─── 1. URL params ────────────────────────────────────────────────────────
-    const params   = new URLSearchParams(window.location.search);
-    const SYMBOL   = params.get("symbol")   || "NIFTY";
-    const SEC_ID   = params.get("secId")    || "26000";
-    const EXCHANGE = (SYMBOL === 'BANKEX' || SYMBOL === 'SENSEX') ? "BSE" : "NSE";
-    const SEGMENT  = "CASH";
+    const params     = new URLSearchParams(window.location.search);
+    const SYMBOL     = params.get("symbol")  || "NIFTY";
+    const SEC_ID     = params.get("secId")   || "26000";
+    const IS_FNO     = params.get("isFNO")   === "1";
+
+    // FNO params (only relevant when IS_FNO === true)
+    // fnoExchange: "NSE" or "BSE"  (already mapped by ChartScreen.jsx)
+    const FNO_EXCHANGE = params.get("fnoExchange") || "NSE";
+    const OPTION_TYPE  = params.get("optionType")  || "CE";
+
+    // Cash params (only relevant when IS_FNO === false)
+    const CASH_EXCHANGE = (SYMBOL === "BANKEX" || SYMBOL === "SENSEX") ? "BSE" : "NSE";
+    const CASH_SEGMENT  = "CASH";
+
+    // ─── Map app symbol names → Groww cash API symbol names ──────────────────
+    const GROWW_SYMBOL_MAP = {
+      "BANKEX":     "14",
+      "MIDCPNIFTY": "NIFTYMIDSELECT",
+    };
+    const CASH_GROWW_SYMBOL = GROWW_SYMBOL_MAP[SYMBOL] || SYMBOL;
 
     // ─── 2. Resolution → Groww intervalInMinutes map ─────────────────────────
     function resolutionToGrowwInterval(resolution) {
@@ -33,48 +48,79 @@
       return map[resolution] || 5;
     }
 
-    // ─── 3. Groww historical API ──────────────────────────────────────────────
-    // Endpoint (your URL):
-    //   /v1/api/charting_service/v2/chart/delayed/exchange/{EXC}/segment/{SEG}/{SYMBOL}
-    //   ?startTimeInMillis=...&endTimeInMillis=...&intervalInMinutes=...
-    //
-    // Response shape (handles both known formats):
-    //   { candles: [[epochMs_or_Sec, open, high, low, close, volume], ...] }
-    //   { payload: { candles: [...] } }
-    //
-    async function fetchGrowwBars(symbol, exchange, segment, resolution, fromMs, toMs) {
+    // ─── 3a. Groww CASH historical API ───────────────────────────────────────
+    async function fetchGrowwCashBars(resolution, fromMs, toMs) {
       const interval = resolutionToGrowwInterval(resolution);
-      // Point this to our local Node.js proxy server
       const url =
         `http://192.168.28.14:3001/proxy/groww` +
-        `?exchange=${exchange}&segment=${segment}&symbol=${symbol}` +
+        `?exchange=${CASH_EXCHANGE}&segment=${CASH_SEGMENT}&symbol=${CASH_GROWW_SYMBOL}` +
         `&startTimeInMillis=${fromMs}&endTimeInMillis=${toMs}&intervalInMinutes=${interval}`;
+      return fetchBarsFromUrl(url, "Cash");
+    }
 
-      try {
-        const res  = await fetch(url, { headers: { Accept: "application/json" } });
-        if (!res.ok) { console.warn("[Groww] HTTP", res.status); return []; }
+    // ─── 3b. Groww FNO historical API ────────────────────────────────────────
+    // Uses /proxy/groww-fno with the security_description as the symbol.
+    // e.g. NIFTY26MAY24100CE, exchange=NSE
+    async function fetchGrowwFNOBars(resolution, fromMs, toMs) {
+      const interval = resolutionToGrowwInterval(resolution);
+      const url =
+        `http://192.168.28.14:3001/proxy/groww-fno` +
+        `?exchange=${FNO_EXCHANGE}&securityDesc=${encodeURIComponent(SYMBOL)}` +
+        `&startTimeInMillis=${fromMs}&endTimeInMillis=${toMs}&intervalInMinutes=${interval}`;
+      return fetchBarsFromUrl(url, "FNO");
+    }
 
-        const json = await res.json();
-        console.log("[Groww] Raw JSON:", json);
-        const raw  = json?.payload?.candles || json?.candles || [];
-        if (!Array.isArray(raw) || raw.length === 0) return [];
+    // ─── 3c. Shared fetch + normalise helper ─────────────────────────────────
+    async function fetchBarsFromUrl(url, label) {
+      const MAX_RETRIES = 2;
+      for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        try {
+          const controller = new AbortController();
+          const timeoutId  = setTimeout(() => controller.abort(), 12000);
 
-        // Normalise epoch-seconds → ms (Groww sometimes returns seconds)
-        return raw
-          .map(([ts, o, h, l, c, v]) => ({
-            time:   ts > 1e12 ? ts : ts * 1000,
-            open:   o,
-            high:   h,
-            low:    l,
-            close:  c,
-            volume: v || 0,
-          }))
-          .sort((a, b) => a.time - b.time);
+          const res = await fetch(url, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
 
-      } catch (err) {
-        console.error("[Groww] Fetch error:", err);
-        return [];
+          if (!res.ok) {
+            console.warn(`[Groww ${label}] HTTP ${res.status} (attempt ${attempt + 1})`);
+            if (attempt < MAX_RETRIES) continue;
+            return [];
+          }
+
+          const json = await res.json();
+          console.log(`[Groww ${label}] Raw JSON keys:`, Object.keys(json));
+
+          // Groww FNO response shape: { candles: [...] }
+          // Groww cash response shape: { payload: { candles: [...] } } or { candles: [...] }
+          const raw = json?.payload?.candles || json?.candles || [];
+          if (!Array.isArray(raw) || raw.length === 0) return [];
+
+          // Normalise epoch-seconds → ms
+          return raw
+            .map(([ts, o, h, l, c, v]) => ({
+              time:   ts > 1e12 ? ts : ts * 1000,
+              open:   o,
+              high:   h,
+              low:    l,
+              close:  c,
+              volume: v || 0,
+            }))
+            .sort((a, b) => a.time - b.time);
+
+        } catch (err) {
+          if (err.name === "AbortError") {
+            console.warn(`[Groww ${label}] Timeout (attempt ${attempt + 1})`);
+          } else {
+            console.error(`[Groww ${label}] Error (attempt ${attempt + 1}):`, err);
+          }
+          if (attempt < MAX_RETRIES) continue;
+          return [];
+        }
       }
+      return [];
     }
 
     // ─── 4. Real-time tick → bar builder ──────────────────────────────────────
@@ -119,38 +165,18 @@
       });
     }
 
-    // ─── 5. WebSocket (live ticks) ────────────────────────────────────────────
-    function connectWS() {
-      const ws = new WebSocket("wss://ctrade.jainam.in:31102");
-
-      ws.onopen = () => {
-        console.log("[WS] Connected");
-        const exc = (EXCHANGE === "BSE") ? "BSECM" : "NSECM";
-        ws.send(JSON.stringify({ Message: "Broadcast", EXC: exc, SECID: SEC_ID }));
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.Message !== "Broadcast") return;
-          if (String(data.SECID) !== String(SEC_ID)) return;
-          const price  = parseFloat(data.LTP  || data.ltp);
-          const volume = parseFloat(data.VOL  || data.volume || 0);
-          if (!isNaN(price)) onTickReceived(price, volume);
-        } catch (e) { console.error("[WS] Parse error:", e); }
-      };
-
-      ws.onerror = (e) => console.error("[WS] Error:", e);
-      ws.onclose = () => {
-        console.warn("[WS] Closed — reconnecting in 3s…");
-        setTimeout(connectWS, 3000);
-      };
-    }
-
-    connectWS();
+    // ─── 5. Real-time (injected from React Native) ────────────────────────────
+    window.onNativeTick = function(price, volume = 0) {
+      if (!isNaN(price)) {
+        onTickReceived(price, volume);
+      }
+    };
 
     // ─── 6. TradingView JS API datafeed ───────────────────────────────────────
-    let consecutiveEmptyRequests = 0; // Track empty gaps to prevent infinite loops
+    let consecutiveEmptyRequests = 0;
+
+    // Display label for the symbol
+    const DISPLAY_SYMBOL = IS_FNO ? SYMBOL : SYMBOL;  // same for now, but can differ
 
     const customDatafeed = {
 
@@ -165,13 +191,13 @@
 
       resolveSymbol(symbolName, onResolve, onError) {
         setTimeout(() => onResolve({
-          name:                  SYMBOL,
-          ticker:                SYMBOL,
-          description:           SYMBOL,
-          type:                  "index",
+          name:                  DISPLAY_SYMBOL,
+          ticker:                DISPLAY_SYMBOL,
+          description:           DISPLAY_SYMBOL,
+          type:                  IS_FNO ? "option" : "index",
           session:               "0915-1530",
           timezone:              "Asia/Kolkata",
-          exchange:              EXCHANGE,
+          exchange:              IS_FNO ? FNO_EXCHANGE : CASH_EXCHANGE,
           format:                "price",
           minmov:                1,
           pricescale:            100,
@@ -183,24 +209,26 @@
         }), 0);
       },
 
-      // ── Historical bars: fetched from Groww API ────────────────────────────
+      // ── Historical bars ────────────────────────────────────────────────────
       async getBars(symbolInfo, resolution, periodParams, onResult, onError) {
         const { from, to, firstDataRequest } = periodParams;
 
         try {
-          // TV gives from/to in epoch SECONDS → Groww needs milliseconds
-          const bars = await fetchGrowwBars(
-            SYMBOL, EXCHANGE, SEGMENT, resolution,
-            from * 1000,   // startTimeInMillis
-            to   * 1000    // endTimeInMillis
-          );
+          const fromMs = from * 1000;
+          const toMs   = to   * 1000;
 
-          console.log(`[getBars] Fetched ${bars.length} bars for period:`, new Date(from * 1000), "to", new Date(to * 1000));
+          // Pick the right Groww API based on mode
+          const bars = IS_FNO
+            ? await fetchGrowwFNOBars(resolution, fromMs, toMs)
+            : await fetchGrowwCashBars(resolution, fromMs, toMs);
+
+          console.log(`[getBars] ${IS_FNO ? "FNO" : "Cash"} – ${bars.length} bars:`,
+            new Date(fromMs).toLocaleString(), "→", new Date(toMs).toLocaleString());
 
           if (bars.length > 0) {
-            consecutiveEmptyRequests = 0; // Reset counter because we found data
+            consecutiveEmptyRequests = 0;
 
-            // Seed lastBar so real-time ticks continue from where history ends
+            // Seed lastBar so live ticks continue from history
             if (firstDataRequest) {
               const lastHistoryBar = bars[bars.length - 1];
               subscribers.forEach((sub) => {
@@ -210,8 +238,6 @@
             onResult(bars, { noData: false });
           } else {
             consecutiveEmptyRequests++;
-            // If we hit a gap (like a weekend), tell TV to keep looking backward.
-            // We stop completely only after 20 empty chunks to prevent infinite loops (e.g. prior to a stock's IPO).
             if (consecutiveEmptyRequests > 20) {
               onResult([], { noData: true });
             } else {
@@ -224,7 +250,7 @@
         }
       },
 
-      // ── Real-time: WebSocket ticks update the current bar ──────────────────
+      // ── Real-time ──────────────────────────────────────────────────────────
       subscribeBars(symbolInfo, resolution, onRealtimeCallback, listenerGuid) {
         subscribers.set(listenerGuid, {
           resolution,
@@ -250,17 +276,17 @@
       new TradingView.widget({
         container:    "tv_chart_container",
         autosize:     true,
-        symbol:       SYMBOL,
-        interval:     "5",
+        symbol:       DISPLAY_SYMBOL,
+        interval:     "1",   // default 1-min for options; user can change
         timezone:     "Asia/Kolkata",
         theme:        "dark",
         library_path: "/charting_library/",
         datafeed:     customDatafeed,
         locale:       "en",
         disabled_features: ["use_localstorage_for_settings"],
-        enabled_features:  [], // Removed 'study_templates' to fix the 404 error
+        enabled_features:  [],
       });
     });
   </script>
 </body>
-</html>
+</html>

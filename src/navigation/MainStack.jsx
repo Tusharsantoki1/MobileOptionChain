@@ -4,7 +4,13 @@ import { BasketProvider } from '../context/BasketContext';
 import { MarketProvider } from '../hooks/marketSocket';
 import BasketHandel from '../screens/BasketHandel';
 import ChartScreen from '../screens/ChartScreen';
-import LoginScreen from '../screens/LoginScreen';
+import AadhaarVerification from '../screens/loginscreens/AadhaarVerification';
+import ConfirmBankDetails from '../screens/loginscreens/ConfirmBankDetails';
+import ConfirmPanDetails from '../screens/loginscreens/ConfirmPanDetails';
+import LoginScreen from '../screens/loginscreens/LoginScreen';
+import ManualBankDetails from '../screens/loginscreens/ManualBankDetails';
+import ManualPanDetails from '../screens/loginscreens/ManualPanDetails';
+import OtpScreen from '../screens/loginscreens/OtpScreen';
 import OptionBasket from '../screens/OptionBasket';
 import OptionChain from '../screens/OptionChain';
 import OptionHandel from '../screens/OptionHandel';
@@ -78,6 +84,42 @@ export default function MainStack() {
       <Stack.Screen 
         name="Login" 
         component={LoginScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="OtpVerification" 
+        component={OtpScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="ConfirmPanDetails" 
+        component={ConfirmPanDetails} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="ManualPanDetails" 
+        component={ManualPanDetails} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="ConfirmBankDetails" 
+        component={ConfirmBankDetails} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="ManualBankDetails" 
+        component={ManualBankDetails} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="AadhaarVerification" 
+        component={AadhaarVerification} 
         options={{ headerShown: false }}
       />
 

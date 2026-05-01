@@ -134,4 +134,4 @@ const styles = StyleSheet.create({
   ceBadge: { backgroundColor: "#4caf50" },
   peBadge: { backgroundColor: "#f44336" },
   badgeText: { color: "#fff", fontSize: 13, fontWeight: "bold" },
-});
+});

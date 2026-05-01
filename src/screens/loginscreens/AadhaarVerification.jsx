@@ -127,13 +127,18 @@ const AadhaarVerification = () => {
         </View>
         <WebView
           source={{ uri: authUrl }}
-          onNavigationStateChange={(navState) => {
+          originWhitelist={['*']}
+          onShouldStartLoadWithRequest={(request) => {
             // Intercept the redirect URL
-            if ((navState.url.includes('app://') || navState.url.includes('callback')) && !isVerifyingRef.current) {
-              isVerifyingRef.current = true; // Lock it so it doesn't double-fire
-              setAuthUrl(null);
-              verifyKycDetails();
+            if (request.url.startsWith('app://callback')) {
+              if (!isVerifyingRef.current) {
+                isVerifyingRef.current = true; // Lock it so it doesn't double-fire
+                setAuthUrl(null);
+                verifyKycDetails();
+              }
+              return false; // Prevent WebView from trying to load this custom scheme
             }
+            return true; // Allow WebView to load all other normal URLs
           }}
           startInLoadingState={true}
           renderLoading={() => <ActivityIndicator size="large" color="#0288d1" style={styles.loaderWebView} />}

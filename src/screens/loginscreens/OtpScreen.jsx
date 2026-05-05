@@ -1,6 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const OtpScreen = () => {
@@ -57,6 +57,7 @@ const OtpScreen = () => {
           'client_id': 'deltax123',
           'client_secret': 'BWawAYwgSrmS4kFcJ4DHcAYtJUOzcHKb',
         },
+        
         body: JSON.stringify({
           "reference_id": String(pullReferenceId),
           "mobile": String(mobileNumber),
@@ -104,8 +105,8 @@ const OtpScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.content}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoidingView}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Text style={styles.title}>Verify OTP</Text>
         <Text style={styles.subtitle}>
           Enter the 4-digit code sent to your number
@@ -147,8 +148,8 @@ const OtpScreen = () => {
             <Text style={styles.buttonText}>Verify OTP</Text>
           )}
           </Pressable>
-        </View>
-      </TouchableWithoutFeedback>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -157,7 +158,8 @@ export default OtpScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'white' },
-  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingBottom: 50 },
+  keyboardAvoidingView: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingBottom: 50 },
   title: { fontSize: 28, fontWeight: 'bold', color: '#333', marginBottom: 10, textAlign: 'center' },
   subtitle: { fontSize: 16, color: '#666', marginBottom: 5, textAlign: 'center' },
   mobileNumber: { fontSize: 16, color: '#333', fontWeight: 'bold', marginBottom: 40, textAlign: 'center' },

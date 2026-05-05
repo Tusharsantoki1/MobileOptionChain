@@ -76,25 +76,31 @@ const AadhaarVerification = () => {
         })
       });
       const aadhaarResult = await aadhaarRes.json();
-      console.log("EAadhaar Result:", aadhaarResult);
+      
 
-      // 2. Revoke DigiLocker session
-      await fetch(`https://in.staging.decentro.tech/v2/kyc/sso/digilocker/session/${currentTxnId}`, {
-        method: 'DELETE',
-        headers: {
-          'client_id': 'deltax123',
-          'client_secret': 'BWawAYwgSrmS4kFcJ4DHcAYtJUOzcHKb',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          consent: true,
-          purpose: "To revoke DigiLocker session",
-          reference_id: `ref-revoke-${Date.now()}`
-        })
-      });
+      try {
+        // 2. Revoke DigiLocker session
+        const revokeRes = await fetch(`https://in.staging.decentro.tech/v2/kyc/sso/digilocker/session/${currentTxnId}`, {
+          method: 'DELETE',
+          headers: {
+            'client_id': 'deltax123',
+            'client_secret': 'BWawAYwgSrmS4kFcJ4DHcAYtJUOzcHKb',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            consent: true,
+            purpose: "To revoke DigiLocker session",
+            reference_id: `ref-revoke-${Date.now()}`
+          })
+        });
+        const revokeResult = await revokeRes.json();
+        console.log("Revoke Session Result:", revokeResult);
+      } catch (revokeError) {
+        console.error("Error revoking session:", revokeError);
+      }
 
       if (aadhaarResult.responseCode === 'S00000' || aadhaarResult.status === 'SUCCESS') {
-        navigation.navigate('App');
+        navigation.navigate('AadhaarDetailsScreen', { aadhaarData: aadhaarResult.data });
       } else {
         Alert.alert('KYC Failed', aadhaarResult.message || 'Failed to verify Aadhaar details.');
       }
@@ -102,6 +108,7 @@ const AadhaarVerification = () => {
       console.error("KYC Verification Error:", error);
       Alert.alert('Error', 'An error occurred during KYC verification.');
     } finally {
+      isVerifyingRef.current = false;
       setKycLoading(false);
     }
   };
@@ -128,6 +135,16 @@ const AadhaarVerification = () => {
         <WebView
           source={{ uri: authUrl }}
           originWhitelist={['*']}
+          userAgent="Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.91 Mobile Safari/537.36"
+          onHttpError={(syntheticEvent) => {
+            const { nativeEvent } = syntheticEvent;
+            console.error('WebView HTTP Error: ', nativeEvent.statusCode, nativeEvent.url);
+            Alert.alert('HTTP Error', `Server returned status code: ${nativeEvent.statusCode}`);
+          }}
+          onError={(syntheticEvent) => {
+            const { nativeEvent } = syntheticEvent;
+            console.error('WebView Error: ', nativeEvent);
+          }}
           onShouldStartLoadWithRequest={(request) => {
             // Intercept the redirect URL
             if (request.url.startsWith('app://callback')) {
@@ -141,6 +158,8 @@ const AadhaarVerification = () => {
             return true; // Allow WebView to load all other normal URLs
           }}
           startInLoadingState={true}
+          incognito={true}
+          cacheEnabled={false}
           renderLoading={() => <ActivityIndicator size="large" color="#0288d1" style={styles.loaderWebView} />}
           style={{ flex: 1 }}
         />

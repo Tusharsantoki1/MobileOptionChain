@@ -7,10 +7,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  TouchableWithoutFeedback,
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -59,8 +59,7 @@ const LoginScreen = () => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <View style={styles.headerContainer}>
               <Text style={styles.title} accessibilityRole="header">Login</Text>
               <Text style={styles.subtitle}>Enter your mobile number to get started</Text>
@@ -106,8 +105,7 @@ const LoginScreen = () => {
                 )}
               </Pressable>
             </View>
-          </View>
-        </TouchableWithoutFeedback>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -124,7 +122,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: { 
-    flex: 1, 
+    flexGrow: 1, 
     justifyContent: 'center', 
     paddingHorizontal: 24, 
     paddingBottom: 50 

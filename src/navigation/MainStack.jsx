@@ -4,13 +4,18 @@ import { BasketProvider } from '../context/BasketContext';
 import { MarketProvider } from '../hooks/marketSocket';
 import BasketHandel from '../screens/BasketHandel';
 import ChartScreen from '../screens/ChartScreen';
+import AadhaarDetailsScreen from '../screens/loginscreens/AadhaarDetailsScreen';
 import AadhaarVerification from '../screens/loginscreens/AadhaarVerification';
 import ConfirmBankDetails from '../screens/loginscreens/ConfirmBankDetails';
 import ConfirmPanDetails from '../screens/loginscreens/ConfirmPanDetails';
+import EsignScreen from '../screens/loginscreens/EsignScreen';
+import EsignWebViewScreen from '../screens/loginscreens/EsignWebViewScreen';
+import KycSuccessScreen from '../screens/loginscreens/KycSuccessScreen';
 import LoginScreen from '../screens/loginscreens/LoginScreen';
 import ManualBankDetails from '../screens/loginscreens/ManualBankDetails';
 import ManualPanDetails from '../screens/loginscreens/ManualPanDetails';
 import OtpScreen from '../screens/loginscreens/OtpScreen';
+import SignatureScreen from '../screens/loginscreens/SignatureScreen';
 import OptionBasket from '../screens/OptionBasket';
 import OptionChain from '../screens/OptionChain';
 import OptionHandel from '../screens/OptionHandel';
@@ -88,6 +93,24 @@ export default function MainStack() {
       />
 
       <Stack.Screen 
+        name="EsignScreen" 
+        component={EsignScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="EsignWebViewScreen" 
+        component={EsignWebViewScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="SignatureScreen" 
+        component={SignatureScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
         name="OtpVerification" 
         component={OtpScreen} 
         options={{ headerShown: false }}
@@ -120,6 +143,18 @@ export default function MainStack() {
       <Stack.Screen 
         name="AadhaarVerification" 
         component={AadhaarVerification} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="AadhaarDetailsScreen" 
+        component={AadhaarDetailsScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen 
+        name="KycSuccessScreen" 
+        component={KycSuccessScreen} 
         options={{ headerShown: false }}
       />
 

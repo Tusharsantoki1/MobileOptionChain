@@ -2,15 +2,25 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const ConfirmBankDetails = () => {
   const route = useRoute();
   const navigation = useNavigation();
+  const { updateFormData } = useKycForm();
 
   // Extract bank details from route params
   const bankDetails = route.params?.bankDetails || {};
 
   const handleConfirm = () => {
+    // Store confirmed bank details in KYC context
+    updateFormData({
+      NAME_AS_PER_BANK: bankDetails.nameAsPerBank || '',
+      ACCOUNT_NO: bankDetails.accountNumber || '',
+      IFSC_CODE: bankDetails.ifsc || '',
+      BANK_NAME: bankDetails.bankName || '',
+      BANK_BRANCH: bankDetails.branchName || '',
+    });
     // Navigate to the Aadhaar Verification screen
     navigation.navigate('AadhaarVerification');
   };

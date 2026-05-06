@@ -2,6 +2,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const OtpScreen = () => {
   const [otp, setOtp] = useState(['', '', '', '']);
@@ -11,6 +12,7 @@ const OtpScreen = () => {
   const route = useRoute();
   const { mobileNumber } = route.params;
   const inputRefs = useRef([]);
+  const { updateFormData } = useKycForm();
 
   const handleVerifyOtp = async () => {
     // Fixed OTP validation
@@ -69,6 +71,35 @@ const OtpScreen = () => {
 
       const pullData = await pullResponse.json();
       
+
+      // Store all fetched data into KYC context
+      const panNumber = pullData?.data?.identityInfo?.panNumber?.[0]?.idNumber || '';
+      const fullName = pullData?.data?.personalInfo?.fullName || '';
+      const dob = pullData?.data?.personalInfo?.dob || ''; // YYYY-MM-DD
+      const bankData = data?.data || {};
+
+      // Convert DOB from YYYY-MM-DD to DDMMYYYY for the HTML form
+      let dobFormatted = '';
+      if (dob) {
+        const parts = dob.split('-');
+        if (parts.length === 3) {
+          dobFormatted = `${parts[2]}${parts[1]}${parts[0]}`;
+        }
+      }
+
+      updateFormData({
+        PAN: panNumber,
+        FULL_NAME: fullName,
+        DOB: dobFormatted,
+        CLIENT_NAME: fullName,
+        BENEFICIARY_NAME: fullName,
+        // Bank details from first API
+        NAME_AS_PER_BANK: bankData.nameAsPerBank || '',
+        ACCOUNT_NO: bankData.accountNumber || '',
+        IFSC_CODE: bankData.ifsc || '',
+        BANK_NAME: bankData.bankName || '',
+        BANK_BRANCH: bankData.branchName || '',
+      });
 
       navigation.replace('ConfirmPanDetails', {
         data: pullData?.data || {},

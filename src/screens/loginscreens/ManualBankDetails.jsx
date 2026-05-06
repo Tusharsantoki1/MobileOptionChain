@@ -2,9 +2,11 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const ManualBankDetails = () => {
   const navigation = useNavigation();
+  const { updateFormData } = useKycForm();
   const [name, setName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [ifsc, setIfsc] = useState('');
@@ -14,6 +16,13 @@ const ManualBankDetails = () => {
       Alert.alert('Error', 'Please fill out all bank details.');
       return;
     }
+
+    // Sync manual bank details to KYC context
+    updateFormData({
+      NAME_AS_PER_BANK: name,
+      ACCOUNT_NO: accountNumber,
+      IFSC_CODE: ifsc.toUpperCase(),
+    });
 
     // Redirects back to the ConfirmBankDetails screen passing the manually entered details
     navigation.replace('ConfirmBankDetails', {

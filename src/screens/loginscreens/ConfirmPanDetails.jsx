@@ -2,10 +2,12 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const ConfirmPanDetails = () => {
   const route = useRoute();
   const navigation = useNavigation();
+  const { updateFormData } = useKycForm();
   
   const { bankDetails } = route.params;
   const apiData = route.params?.data || {};
@@ -22,6 +24,15 @@ const ConfirmPanDetails = () => {
   const initDay = dobParts.length === 3 ? dobParts[2] : '';
 
   const handleConfirm = () => {
+    // Convert DOB to DDMMYYYY for the HTML form
+    const dobFormatted = `${initDay}${initMonth}${initYear}`;
+    updateFormData({
+      PAN: initialPan,
+      FULL_NAME: initialName,
+      DOB: dobFormatted,
+      CLIENT_NAME: initialName,
+      BENEFICIARY_NAME: initialName,
+    });
     // Navigation after PAN details are collected
     navigation.navigate('ConfirmBankDetails', { bankDetails });
   };
@@ -30,7 +41,6 @@ const ConfirmPanDetails = () => {
     navigation.replace('ManualPanDetails', {
       bankDetails,
       initialPan,
-      initialName,
       initDay,
       initMonth,
       initYear

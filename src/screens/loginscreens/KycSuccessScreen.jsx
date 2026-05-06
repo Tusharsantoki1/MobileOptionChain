@@ -4,20 +4,22 @@ import * as Location from 'expo-location';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const KycSuccessScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  
+
   const aadhaarData = route.params?.aadhaarData || {};
   const aadhaarImageBase64 = aadhaarData.image || null;
+  const { updateFormData } = useKycForm();
 
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [showCamera, setShowCamera] = useState(false);
   const [selfieBase64, setSelfieBase64] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isTakingPicture, setIsTakingPicture] = useState(false);
-  
+
   const cameraRef = useRef(null);
 
   const handleProceed = async () => {
@@ -90,7 +92,7 @@ const KycSuccessScreen = () => {
       const livenessResult = await livenessRes.json();
 
       if (livenessResult.data.status !== 'SUCCESS' || livenessResult.data?.live !== true) {
-        Alert.alert('Liveness Check Failed',  'Failed to verify live photo. Please retake your selfie in a well-lit area.');
+        Alert.alert('Liveness Check Failed', 'Failed to verify live photo. Please retake your selfie in a well-lit area.');
         setSelfieBase64(null);
         return;
       }
@@ -118,12 +120,14 @@ const KycSuccessScreen = () => {
         })
       });
       const matchResult = await matchRes.json();
-    
+
 
       if (matchResult.status === 'SUCCESS' && matchResult.data?.[0]?.status === 'SUCCESS') {
+        // Store selfie in KYC context
+        updateFormData({ SELFIE_BASE64: selfieBase64 });
         Alert.alert('Verification Successful', 'Your KYC verification is complete.', [{ text: 'OK', onPress: () => navigation.replace('SignatureScreen') }], { cancelable: false });
       } else {
-        Alert.alert('Face Match Failed',  'Your selfie does not match your Aadhaar photo. Please retake the selfie.');
+        Alert.alert('Face Match Failed', 'Your selfie does not match your Aadhaar photo. Please retake the selfie.');
         setSelfieBase64(null);
       }
     } catch (error) {
@@ -148,13 +152,13 @@ const KycSuccessScreen = () => {
     return (
       <SafeAreaView style={styles.cameraContainer}>
         <View style={styles.cameraCircleWrapper}>
-          <CameraView 
-            style={styles.camera} 
-            facing="front" 
+          <CameraView
+            style={styles.camera}
+            facing="front"
             ref={cameraRef}
           />
         </View>
-        
+
         {/* Capture Controls */}
         <View style={styles.cameraControls}>
           <Pressable style={styles.captureButton} onPress={takePicture} disabled={isTakingPicture}>
@@ -164,7 +168,7 @@ const KycSuccessScreen = () => {
 
         {/* Close Camera Button */}
         <Pressable style={styles.closeCameraButton} onPress={() => setShowCamera(false)}>
-           <Text style={styles.closeCameraText}>Cancel</Text>
+          <Text style={styles.closeCameraText}>Cancel</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -177,16 +181,16 @@ const KycSuccessScreen = () => {
           <Text style={styles.backArrow}>←</Text>
         </Pressable>
       </View>
-      
+
       <View style={styles.content}>
         <Text style={styles.title}>Take a Selfie</Text>
         <Text style={styles.subtitle}>This is for your KYC verification</Text>
 
         {selfieBase64 ? (
           <View style={styles.previewContainer}>
-            <Image 
-              source={{ uri: `data:image/jpeg;base64,${selfieBase64}` }} 
-              style={styles.selfiePreview} 
+            <Image
+              source={{ uri: `data:image/jpeg;base64,${selfieBase64}` }}
+              style={styles.selfiePreview}
             />
             <Text style={styles.successText}>Selfie Captured Successfully!</Text>
             <Pressable onPress={() => setSelfieBase64(null)}>
@@ -213,7 +217,7 @@ const KycSuccessScreen = () => {
         <View style={styles.actionButtons}>
           <Pressable
             style={({ pressed }) => [
-              styles.button, 
+              styles.button,
               (pressed || isLoading) && styles.buttonPressed
             ]}
             onPress={selfieBase64 ? handleSubmitAndVerify : handleProceed}
@@ -240,11 +244,11 @@ const styles = StyleSheet.create({
   topBar: { paddingHorizontal: 16, paddingTop: 10, flexDirection: 'row', alignItems: 'center' },
   topBackButton: { padding: 4 },
   backArrow: { fontSize: 24, fontWeight: 'bold', color: '#333' },
-  
+
   content: { flex: 1, paddingHorizontal: 24, paddingTop: 20 },
   title: { fontSize: 28, fontWeight: 'bold', color: '#333', marginBottom: 8 },
   subtitle: { fontSize: 16, color: '#666', marginBottom: 40 },
-  
+
   instructionsContainer: {
     backgroundColor: '#f9f9f9',
     borderRadius: 12,
@@ -271,7 +275,7 @@ const styles = StyleSheet.create({
     color: '#444',
     lineHeight: 24,
   },
-  
+
   actionButtons: { marginTop: 'auto', marginBottom: 50 },
   button: { backgroundColor: '#0288d1', paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
   buttonPressed: { opacity: 0.8 },

@@ -1,28 +1,61 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const ManualPanDetails = () => {
   const navigation = useNavigation();
   const route = useRoute();
 
-  const { bankDetails, initialPan, initialName, initDay, initMonth, initYear } = route.params || {};
+  const { bankDetails, initialPan, initDay, initMonth, initYear } = route.params || {};
+  const { updateFormData } = useKycForm();
 
   const [panNumber, setPanNumber] = useState(initialPan || '');
-  const [name, setName] = useState(initialName || '');
   
   const [dobDay, setDobDay] = useState(initDay || '');
   const [dobMonth, setDobMonth] = useState(initMonth || '');
   const [dobYear, setDobYear] = useState(initYear || '');
+  const [loading, setLoading] = useState(false);
 
   const dayRef = useRef(null);
   const monthRef = useRef(null);
   const yearRef = useRef(null);
 
-  const handleConfirm = () => {
-    if (!panNumber.trim() || !name.trim() || !dobDay.trim() || !dobMonth.trim() || !dobYear.trim()) {
+  const validatePanFromApi = async (pan) => {
+    const response = await fetch('https://in.staging.decentro.tech/kyc/public_registry/validate', {
+      method: 'POST',
+      headers: {
+        'client_id': 'deltax123',
+        'client_secret': 'BWawAYwgSrmS4kFcJ4DHcAYtJUOzcHKb',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        reference_id: `ref-${Date.now()}`,
+        document_type: 'PAN',
+        id_number: pan,
+        consent: 'Y',
+        consent_purpose: 'For KYC verification and onboarding',
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    return await response.json();
+  };
+
+  const handleConfirm = async () => {
+    if (!panNumber.trim() || !dobDay.trim() || !dobMonth.trim() || !dobYear.trim()) {
       Alert.alert('Error', 'Please fill in all details.');
+      return;
+    }
+
+    // PAN format validation (5 letters, 4 digits, 1 letter)
+    const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+    if (!panRegex.test(panNumber)) {
+      Alert.alert('Error', 'Please enter a valid PAN number (e.g., ABCDE1234F).');
       return;
     }
     
@@ -35,16 +68,45 @@ const ManualPanDetails = () => {
       return;
     }
 
-    const formattedDob = `${dobYear}-${dobMonth}-${dobDay}`;
-    
-    
-    // Redirects back to the ConfirmPanDetails screen passing the manually entered details
-    navigation.replace('ConfirmPanDetails', { 
-      bankDetails,
-      updatedPan: panNumber,
-      updatedName: name,
-      updatedDob: formattedDob
-    });
+    const formattedDob = `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}`;
+
+    setLoading(true);
+
+    try {
+      const result = await validatePanFromApi(panNumber);
+
+      if (result.kycStatus === 'SUCCESS' && result.kycResult?.idStatus === 'VALID') {
+        const fetchedName = result.kycResult.name || '';
+
+        // Sync to KYC context
+        const dobFormatted = `${dobDay.padStart(2, '0')}${dobMonth.padStart(2, '0')}${dobYear}`;
+        updateFormData({
+          PAN: panNumber,
+          FULL_NAME: fetchedName,
+          DOB: dobFormatted,
+          CLIENT_NAME: fetchedName,
+          BENEFICIARY_NAME: fetchedName,
+        });
+        
+        // Navigate to ConfirmPanDetails with the API-fetched name
+        navigation.replace('ConfirmPanDetails', { 
+          bankDetails,
+          updatedPan: panNumber,
+          updatedName: fetchedName,
+          updatedDob: formattedDob,
+        });
+      } else {
+        Alert.alert(
+          'Verification Failed',
+          result.message || 'PAN verification failed. Please check your PAN number and try again.'
+        );
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Unable to verify PAN. Please check your internet connection and try again.');
+      console.error('PAN validation error:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -58,12 +120,10 @@ const ManualPanDetails = () => {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoidingView}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>Enter PAN Details</Text>
-          <Text style={styles.subtitle}>Please enter your details manually</Text>
+          <Text style={styles.subtitle}>Enter your PAN number and date of birth to verify</Text>
 
           <View style={styles.formContainer}>
             <TextInput style={styles.input} placeholder="Enter PAN Number" placeholderTextColor="#999" autoCapitalize="characters" maxLength={10} value={panNumber} onChangeText={(text) => setPanNumber(text.toUpperCase())} />
-            
-            <TextInput style={styles.input} placeholder="Name as per PAN" placeholderTextColor="#999" autoCapitalize="words" value={name} onChangeText={setName} />
             
             <Text style={styles.inputLabel}>Date of Birth</Text>
             <View style={styles.dobContainer}>
@@ -114,8 +174,19 @@ const ManualPanDetails = () => {
             </View>
 
             <View style={styles.actionButtons}>
-              <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]} onPress={handleConfirm}>
-                <Text style={styles.buttonText}>Confirm & Proceed</Text>
+              <Pressable 
+                style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, loading && styles.buttonDisabled]} 
+                onPress={handleConfirm}
+                disabled={loading}
+              >
+                {loading ? (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="small" color="#fff" />
+                    <Text style={styles.buttonText}>  Verifying PAN...</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.buttonText}>Confirm & Proceed</Text>
+                )}
               </Pressable>
             </View>
           </View>
@@ -145,5 +216,7 @@ const styles = StyleSheet.create({
   actionButtons: { marginTop: 10 },
   button: { backgroundColor: '#0288d1', paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
   buttonPressed: { opacity: 0.8 },
+  buttonDisabled: { opacity: 0.6 },
   buttonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
+  loadingContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
 });

@@ -3,16 +3,20 @@ import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SignatureScreen from 'react-native-signature-canvas';
+import { useKycForm } from '../../context/KycFormContext';
 
 const SignatureScreenCapture = () => {
   const navigation = useNavigation();
   const signatureRef = useRef(null);
   const [signature, setSignature] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { updateFormData } = useKycForm();
 
   // Called when the user hits 'Proceed' and signature is successfully captured
   const handleSignature = (sig) => {
     setSignature(sig);
+    // Store signature base64 in KYC context
+    updateFormData({ SIGNATURE_BASE64: sig });
     // Now you have the base64 signature image in `sig`
     // TODO: You can make an API call here to submit the signature to your backend
     navigation.replace('EsignScreen');

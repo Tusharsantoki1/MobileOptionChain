@@ -14,12 +14,14 @@ import {
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKycForm } from '../../context/KycFormContext';
 
 const LoginScreen = () => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const navigation = useNavigation();
+  const { updateFormData } = useKycForm();
 
   const handleSendOtp = async () => {
     Keyboard.dismiss();
@@ -43,6 +45,9 @@ const LoginScreen = () => {
       
       console.log('OTP sent successfully to', mobileNumber);
       
+      // Store mobile number in KYC context
+      updateFormData({ MOBILE_NO: mobileNumber.trim() });
+
       // Navigate to the OTP screen and pass the mobile number
       navigation.navigate('OtpVerification', { mobileNumber: mobileNumber.trim() });
     } catch (err) {

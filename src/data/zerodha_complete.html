@@ -1,960 +1,1645 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=1024">
-<title>Deltax – Complete Account Opening Form</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1024">
+  <title>Deltax – Complete Account Opening Form</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
-:root {
-  --bg: #f0ede8;
-  --white: #ffffff;
-  --border: #c8c5bc;
-  --border-dark: #8a8680;
-  --text: #1a1917;
-  --text-muted: #6b6964;
-  --accent: #387ed1;
-  --accent-dark: #2563a8;
-  --label-bg: #1a1917;
-  --section-bg: #edecea;
-  --office-bg: #f0ede8;
-  --input-bg: #fafaf8;
-  --prefill-bg: #eef4fd;
-  --prefill-color: #2563a8;
-}
+    :root {
+      --bg: #f0ede8;
+      --white: #ffffff;
+      --border: #c8c5bc;
+      --border-dark: #8a8680;
+      --text: #1a1917;
+      --text-muted: #6b6964;
+      --accent: #387ed1;
+      --accent-dark: #2563a8;
+      --label-bg: #1a1917;
+      --section-bg: #edecea;
+      --office-bg: #f0ede8;
+      --input-bg: #fafaf8;
+      --prefill-bg: #eef4fd;
+      --prefill-color: #2563a8;
+    }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  font-family: 'IBM Plex Sans', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 12px;
-  line-height: 1.45;
-  padding: 28px 16px 48px;
-}
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 28px 16px 48px;
+    }
 
-/* Page wrapper */
-.page {
-  max-width: 940px;
-  margin: 0 auto;
-  background: var(--white);
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 28px rgba(0,0,0,0.10);
-  padding: 32px 40px 40px;
-}
+    /* Page wrapper */
+    .page {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 28px rgba(0, 0, 0, 0.10);
+      padding: 32px 40px 40px;
+    }
 
-/* Page break visual separator */
-.page-break {
-  border: none;
-  border-top: 3px dashed var(--border);
-  margin: 32px 0;
-  position: relative;
-}
-.page-break::after {
-  content: attr(data-label);
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--white);
-  padding: 0 12px;
-  font-size: 10px;
-  color: var(--text-muted);
-  font-family: 'IBM Plex Mono', monospace;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
+    /* Page break visual separator */
+    .page-break {
+      border: none;
+      border-top: 3px dashed var(--border);
+      margin: 32px 0;
+      position: relative;
+    }
 
-/* Logo / header */
-.form-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-.form-header h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
-.form-header p { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
-.logo { display: flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 600; letter-spacing: 1px; }
-.logo-icon { width: 20px; height: 20px; background: var(--accent); clip-path: polygon(0 0,60% 0,100% 50%,60% 100%,0 100%,40% 50%); }
-.logo-sm { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 600; letter-spacing: 1px; justify-content: flex-end; margin-bottom: 12px; }
-.logo-sm .logo-icon { width: 17px; height: 17px; }
+    .page-break::after {
+      content: attr(data-label);
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--white);
+      padding: 0 12px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
 
-/* Section headers */
-.section-header {
-  background: var(--label-bg);
-  color: #fff;
-  font-weight: 600;
-  font-size: 12px;
-  padding: 5px 12px;
-  margin: 16px 0 10px;
-  letter-spacing: 0.3px;
-}
-.section-sub { font-weight: 600; font-size: 12px; margin: 12px 0 7px; }
+    /* Logo / header */
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
 
-/* Office section */
-.office-section {
-  border: 1.5px solid var(--border-dark);
-  background: var(--office-bg);
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  border-radius: 2px;
-}
-.office-title { font-weight: 600; font-size: 11.5px; margin-bottom: 8px; }
+    .form-header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
 
-/* Inputs */
-.field {
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-bottom: 1.5px solid var(--border-dark);
-  padding: 4px 8px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 12px;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  min-height: 26px;
-  word-break: break-word;
-}
-.field.prefilled { color: var(--prefill-color); font-weight: 500; background: var(--prefill-bg); }
-.field-full { width: 100%; }
-.underline-field {
-  border: none; border-bottom: 1px solid var(--border-dark);
-  background: transparent; font-family: 'IBM Plex Sans',sans-serif;
-  font-size: 12px; color: var(--text); padding: 2px 4px;
-  display: flex; align-items: center; min-height: 24px; word-break: break-word;
-}
-.underline-field.prefilled { color: var(--prefill-color); font-weight: 500; }
+    .form-header p {
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
 
-/* Char / date boxes */
-.char-boxes { display: flex; gap: 3px; flex-wrap: wrap; }
-.char-box, .date-box, .kyc-box {
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border-dark); background: var(--input-bg);
-  font-family: 'IBM Plex Mono',monospace; font-weight: 500;
-}
-.char-box { width: 22px; height: 26px; font-size: 12px; }
-.char-box.prefilled { color: var(--prefill-color); background: var(--prefill-bg); }
-.kyc-box { width: 20px; height: 22px; font-size: 11px; }
-.date-boxes { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
-.date-box { width: 22px; height: 26px; font-size: 12px; }
-.date-box.prefilled { color: var(--prefill-color); background: var(--prefill-bg); }
-.date-sep { font-weight: 600; font-size: 12px; padding: 0 1px; color: var(--text-muted); }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
 
-/* Layout helpers */
-.identity-body { display: flex; gap: 16px; }
-.form-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
-.form-row label { font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 150px; }
-.check-row { display: flex; align-items: center; gap: 14px; margin-bottom: 7px; flex-wrap: wrap; }
-.check-row > .rl { font-size: 11px; color: var(--text-muted); min-width: 130px; }
-.radio-item { display: flex; align-items: center; gap: 4px; font-size: 11.5px; }
-.cb { display: flex; align-items: center; gap: 5px; font-size: 11.5px; }
-.mock-check, .mock-radio { display: inline-block; width: 13px; height: 13px; border: 1px solid var(--border-dark); background: var(--input-bg); position: relative; top: 1px; flex-shrink: 0; }
-.mock-check { border-radius: 2px; }
-.mock-radio { border-radius: 50%; }
+    .logo-icon {
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      clip-path: polygon(0 0, 60% 0, 100% 50%, 60% 100%, 0 100%, 40% 50%);
+    }
 
-/* Grid tables */
-.table-responsive { width: 100%; overflow-x: auto; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
-.grid-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-.grid-table td, .grid-table th { border: 1px solid var(--border-dark); padding: 5px 8px; font-size: 11.5px; vertical-align: middle; }
-.grid-table th { background: var(--section-bg); font-weight: 600; }
-.grid-table td.lbl { background: var(--section-bg); font-weight: 500; white-space: nowrap; }
-.grid-table td .val { min-height: 18px; font-family: 'IBM Plex Sans',sans-serif; font-size: 12px; width: 100%; display: flex; align-items: center; }
-.grid-table td .val.prefilled { color: var(--prefill-color); font-weight: 500; }
+    .logo-sm {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
 
-/* Address block */
-.addr-block { border: 1px solid var(--border); padding: 8px 10px; background: var(--section-bg); margin-bottom: 10px; border-radius: 2px; }
-.g3 { display: grid; grid-template-columns: 2fr 1.5fr 1fr; gap: 6px 12px; margin-top: 6px; }
-.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 4px; }
+    .logo-sm .logo-icon {
+      width: 17px;
+      height: 17px;
+    }
 
-/* Segment table */
-.seg-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-.seg-table th, .seg-table td { border: 1px solid var(--border-dark); padding: 6px 8px; font-size: 11.5px; text-align: center; vertical-align: middle; }
-.seg-table th { background: var(--section-bg); font-weight: 600; }
-.seg-table td:first-child { text-align: left; font-weight: 600; }
-.sig-cell { height: 52px; font-size: 10px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 3px; }
+    /* Section headers */
+    .section-header {
+      background: var(--label-bg);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 5px 12px;
+      margin: 16px 0 10px;
+      letter-spacing: 0.3px;
+    }
 
-/* Declaration */
-.decl-text { font-size: 11px; line-height: 1.7; color: var(--text); margin-bottom: 10px; background: var(--section-bg); padding: 12px 14px; border: 1px solid var(--border); border-radius: 2px; }
-.decl-text p { margin-bottom: 7px; }
-.decl-text p:last-child { margin-bottom: 0; }
-.decl-wrap { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .section-sub {
+      font-weight: 600;
+      font-size: 12px;
+      margin: 12px 0 7px;
+    }
 
-/* Signature boxes */
-.sig-box { min-width: 120px; min-height: 70px; border: 1.5px dashed var(--border-dark); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 8px; font-size: 10px; color: var(--text-muted); background: var(--white); cursor: pointer; gap: 4px; text-align: center; }
-.photo-box { width: 132px; height: 170px; min-width: 132px; border: 1.5px solid var(--border-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--section-bg); overflow: hidden; }
-.photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    /* Office section */
+    .office-section {
+      border: 1.5px solid var(--border-dark);
+      background: var(--office-bg);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: 2px;
+    }
 
-/* Tick section */
-.tick-section { border: 1px solid var(--border); padding: 10px 14px; background: var(--section-bg); margin-bottom: 10px; border-radius: 2px; }
+    .office-title {
+      font-weight: 600;
+      font-size: 11.5px;
+      margin-bottom: 8px;
+    }
 
-/* Office bottom */
-.office-bottom { border: 1.5px solid var(--border-dark); padding: 12px 14px; background: var(--office-bg); border-radius: 2px; }
-.stamp-box { min-width: 120px; border: 1.5px dashed var(--border-dark); height: 70px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-muted); background: var(--white); text-align: center; padding: 4px; }
+    /* Inputs */
+    .field {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border-dark);
+      padding: 4px 8px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      min-height: 26px;
+      word-break: break-word;
+    }
 
-/* Helpers */
-.var-hint { font-size: 9px; color: var(--accent); font-family: 'IBM Plex Mono',monospace; margin-left: 3px; opacity: 0.75; }
-.note { font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
-.bold { font-weight: 600; }
-.divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
-.income-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .field.prefilled {
+      color: var(--prefill-color);
+      font-weight: 500;
+      background: var(--prefill-bg);
+    }
 
-@media print {
-  body { padding: 0; background: white; }
-  .page { box-shadow: none; border: none; padding: 20px; }
-  .print-bar { display: none; }
-  .page-break { border-top: 2px dashed #ccc; }
-}
-</style>
+    .field-full {
+      width: 100%;
+    }
+
+    .underline-field {
+      border: none;
+      border-bottom: 1px solid var(--border-dark);
+      background: transparent;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      padding: 2px 4px;
+      display: flex;
+      align-items: center;
+      min-height: 24px;
+      word-break: break-word;
+    }
+
+    .underline-field.prefilled {
+      color: var(--prefill-color);
+      font-weight: 500;
+    }
+
+    /* Char / date boxes */
+    .char-boxes {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .char-box,
+    .date-box,
+    .kyc-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-dark);
+      background: var(--input-bg);
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 500;
+    }
+
+    .char-box {
+      width: 22px;
+      height: 26px;
+      font-size: 12px;
+    }
+
+    .char-box.prefilled {
+      color: var(--prefill-color);
+      background: var(--prefill-bg);
+    }
+
+    .kyc-box {
+      width: 20px;
+      height: 22px;
+      font-size: 11px;
+    }
+
+    .date-boxes {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .date-box {
+      width: 22px;
+      height: 26px;
+      font-size: 12px;
+    }
+
+    .date-box.prefilled {
+      color: var(--prefill-color);
+      background: var(--prefill-bg);
+    }
+
+    .date-sep {
+      font-weight: 600;
+      font-size: 12px;
+      padding: 0 1px;
+      color: var(--text-muted);
+    }
+
+    /* Layout helpers */
+    .identity-body {
+      display: flex;
+      gap: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .form-row label {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      min-width: 150px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .check-row>.rl {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 130px;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+
+    .cb {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .mock-check,
+    .mock-radio {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 1px solid var(--border-dark);
+      background: var(--input-bg);
+      position: relative;
+      top: 1px;
+      flex-shrink: 0;
+    }
+
+    .mock-check {
+      border-radius: 2px;
+    }
+
+    .mock-radio {
+      border-radius: 50%;
+    }
+
+    /* Grid tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+
+    .grid-table td,
+    .grid-table th {
+      border: 1px solid var(--border-dark);
+      padding: 5px 8px;
+      font-size: 11.5px;
+      vertical-align: middle;
+    }
+
+    .grid-table th {
+      background: var(--section-bg);
+      font-weight: 600;
+    }
+
+    .grid-table td.lbl {
+      background: var(--section-bg);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .grid-table td .val {
+      min-height: 18px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .grid-table td .val.prefilled {
+      color: var(--prefill-color);
+      font-weight: 500;
+    }
+
+    /* Address block */
+    .addr-block {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      background: var(--section-bg);
+      margin-bottom: 10px;
+      border-radius: 2px;
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr;
+      gap: 6px 12px;
+      margin-top: 6px;
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      margin-top: 4px;
+    }
+
+    /* Segment table */
+    .seg-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+
+    .seg-table th,
+    .seg-table td {
+      border: 1px solid var(--border-dark);
+      padding: 6px 8px;
+      font-size: 11.5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .seg-table th {
+      background: var(--section-bg);
+      font-weight: 600;
+    }
+
+    .seg-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .sig-cell {
+      height: 52px;
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Declaration */
+    .decl-text {
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 10px;
+      background: var(--section-bg);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    .decl-text p {
+      margin-bottom: 7px;
+    }
+
+    .decl-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .decl-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* Signature boxes */
+    .sig-box {
+      min-width: 120px;
+      min-height: 70px;
+      border: 1.5px dashed var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--white);
+      cursor: pointer;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .photo-box {
+      width: 132px;
+      height: 170px;
+      min-width: 132px;
+      border: 1.5px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--section-bg);
+      overflow: hidden;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Tick section */
+    .tick-section {
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      background: var(--section-bg);
+      margin-bottom: 10px;
+      border-radius: 2px;
+    }
+
+    /* Office bottom */
+    .office-bottom {
+      border: 1.5px solid var(--border-dark);
+      padding: 12px 14px;
+      background: var(--office-bg);
+      border-radius: 2px;
+    }
+
+    .stamp-box {
+      min-width: 120px;
+      border: 1.5px dashed var(--border-dark);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--white);
+      text-align: center;
+      padding: 4px;
+    }
+
+    /* Helpers */
+    .var-hint {
+      font-size: 9px;
+      color: var(--accent);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-left: 3px;
+      opacity: 0.75;
+    }
+
+    .note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .bold {
+      font-weight: 600;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+
+    .income-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: white;
+      }
+
+      .page {
+        box-shadow: none;
+        border: none;
+        padding: 20px;
+      }
+
+      .print-bar {
+        display: none;
+      }
+
+      .page-break {
+        border-top: 2px dashed #ccc;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="page">
+  <div class="page">
 
-<!-- ═══════════════════════════════════
+    <!-- ═══════════════════════════════════
      KYC APPLICATION FORM
      ═══════════════════════════════════ -->
-<div id="sec-kyc">
-  <div class="form-header">
-    <div>
-      <h1>Know Your Client (KYC) Application Form – for Individuals</h1>
-      <p>Please fill this form in English and BLOCK Letters<br>
-      (Please tick the box on the left margin of the appropriate row where CHANGE/CORRECTION is required)</p>
-    </div>
-    <div class="logo"><div class="logo-icon"></div>DELTAX</div>
-  </div>
+    <div id="sec-kyc">
+      <div class="form-header">
+        <div>
+          <h1>Know Your Client (KYC) Application Form – for Individuals</h1>
+          <p>Please fill this form in English and BLOCK Letters<br>
+            (Please tick the box on the left margin of the appropriate row where CHANGE/CORRECTION is required)</p>
+        </div>
+        <div class="logo">
+          <div class="logo-icon"></div>DELTAX
+        </div>
+      </div>
 
-  <!-- Office Use -->
-  <div class="office-section">
-    <div class="office-title">For office use only <span style="font-weight:300;font-size:10.5px">(To be filled by the financial institution)</span></div>
-    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:11px;color:var(--text-muted)">Application Type*</span>
-        <div class="cb"><span class="mock-check"></span> New</div>
-        <div class="cb"><span class="mock-check"></span> Update</div>
+      <!-- Office Use -->
+      <div class="office-section">
+        <div class="office-title">For office use only <span style="font-weight:300;font-size:10.5px">(To be filled by
+            the financial institution)</span></div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;color:var(--text-muted)">Application Type*</span>
+            <div class="cb"><span class="mock-check"></span> New</div>
+            <div class="cb"><span class="mock-check"></span> Update</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted)">KYC Number</span>
+            <div style="display:flex;gap:2px;" id="kycBoxes"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px;">
+          <span style="font-size:11px;color:var(--text-muted)">Account Type*</span>
+          <div class="cb"><span class="mock-check"></span> Normal</div>
+          <div class="cb"><span class="mock-check"></span> Simplified (for low risk customers)</div>
+          <div class="cb"><span class="mock-check"></span> Small</div>
+        </div>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <span style="font-size:11px;color:var(--text-muted)">KYC Number</span>
-        <div style="display:flex;gap:2px;" id="kycBoxes"></div>
-      </div>
-    </div>
-    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px;">
-      <span style="font-size:11px;color:var(--text-muted)">Account Type*</span>
-      <div class="cb"><span class="mock-check"></span> Normal</div>
-      <div class="cb"><span class="mock-check"></span> Simplified (for low risk customers)</div>
-      <div class="cb"><span class="mock-check"></span> Small</div>
-    </div>
-  </div>
 
-  <!-- A. Identity Details -->
-  <div class="section-header">A. Identity Details</div>
-  <div class="identity-body">
-    <div style="flex:1;">
-      <div class="form-row">
-        <span class="mock-check" style="flex-shrink:0"></span>
-        <label>1. Name (Same as ID Proof) <span class="var-hint">●</span></label>
-        <div class="field prefilled field-full" id="fullName"></div>
+      <!-- A. Identity Details -->
+      <div class="section-header">A. Identity Details</div>
+      <div class="identity-body">
+        <div style="flex:1;">
+          <div class="form-row">
+            <span class="mock-check" style="flex-shrink:0"></span>
+            <label>1. Name (Same as ID Proof) <span class="var-hint">●</span></label>
+            <div class="field prefilled field-full" id="fullName"></div>
+          </div>
+          <div class="form-row">
+            <div style="width:16px;flex-shrink:0"></div>
+            <label>1a. Maiden Name (if any)</label>
+            <div class="field field-full" id="maidenName"></div>
+          </div>
+          <div class="form-row">
+            <span class="mock-check" style="flex-shrink:0"></span>
+            <label>2. Father's / Spouse's Name <span class="var-hint">●</span></label>
+            <div class="field prefilled field-full" id="fatherName"></div>
+          </div>
+          <div class="form-row">
+            <div style="width:16px;flex-shrink:0"></div>
+            <label>2a. Mother's Name</label>
+            <div class="field field-full" id="motherName"></div>
+          </div>
+          <div class="check-row" style="margin-top:6px;">
+            <span class="mock-check" style="flex-shrink:0"></span>
+            <span style="font-size:11px;color:var(--text-muted)">3a. Gender</span>
+            <div class="radio-item"><span class="mock-radio" data-gender="Male"></span> Male</div>
+            <div class="radio-item"><span class="mock-radio" data-gender="Female"></span> Female</div>
+            <div class="radio-item"><span class="mock-radio" data-gender="Transgender"></span> Transgender</div>
+            &nbsp;
+            <span style="font-size:11px;color:var(--text-muted)">3b. Marital Status</span>
+            <div class="radio-item"><span class="mock-radio"></span> Single</div>
+            <div class="radio-item"><span class="mock-radio"></span> Married</div>
+            <div class="radio-item"><span class="mock-radio"></span> Other</div>
+            &nbsp;
+            <span style="font-size:11px;color:var(--text-muted)">3c. DOB <span class="var-hint">●</span></span>
+            <div class="date-boxes" id="dobBoxes"></div>
+          </div>
+          <div class="check-row">
+            <span class="mock-check" style="flex-shrink:0"></span>
+            <span style="font-size:11px;color:var(--text-muted)">4a. Citizenship</span>
+            <div class="radio-item"><span class="mock-radio"></span> Indian</div>
+            <div class="radio-item"><span class="mock-radio"></span> Other</div>
+            <div class="field" style="max-width:130px; flex: 1;"></div>
+            <span style="font-size:11px">(ISO 3166 Code</span>
+            <div class="char-box" style="width:30px"></div>
+            <span>)</span>
+          </div>
+          <div class="check-row">
+            <span class="mock-check" style="flex-shrink:0"></span>
+            <span style="font-size:11px;color:var(--text-muted)">4b. Residential Status</span>
+            <div class="radio-item"><span class="mock-radio"></span> Resident Individual</div>
+            <div class="radio-item"><span class="mock-radio"></span> Non Resident Indian</div>
+            <div class="radio-item"><span class="mock-radio"></span> Person of Indian Origin</div>
+            <div class="radio-item"><span class="mock-radio"></span> Foreign National</div>
+          </div>
+        </div>
+        <div class="photo-box">
+          <img id="photoPreview" src="" alt="Passport Photo">
+        </div>
+      </div>
+
+      <!-- Tax Jurisdiction -->
+      <div class="tick-section" style="margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:11.5px;margin-bottom:8px;">
+          <span class="mock-check"></span> Tick if applicable – Residence for tax purposes in jurisdiction(s) outside
+          India
+        </div>
+        <div class="form-row">
+          <label>ISO 3166 Country Code of Jurisdiction</label>
+          <div class="char-boxes">
+            <div class="char-box"></div>
+            <div class="char-box"></div>
+          </div>
+          <label style="margin-left:12px;min-width:auto;">Place of birth <span class="var-hint">●</span></label>
+          <div class="field prefilled" id="placeOfBirth" style="flex:1;"></div>
+        </div>
+        <div class="form-row">
+          <label>Tax Identification Number</label>
+          <div class="char-boxes" id="tinBoxes"></div>
+          <label style="margin-left:10px;min-width:auto;">ISO 3166 Country Code of Birth</label>
+          <div class="char-boxes">
+            <div class="char-box"></div>
+            <div class="char-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:8px;">
+        <label>5a. PAN <span class="var-hint">●</span></label>
+        <div class="char-boxes" id="panBoxes"></div>
       </div>
       <div class="form-row">
-        <div style="width:16px;flex-shrink:0"></div>
-        <label>1a. Maiden Name (if any)</label>
-        <div class="field field-full" id="maidenName"></div>
+        <label>5b. UID / AADHAAR <span class="var-hint">●</span></label>
+        <div class="char-boxes" id="aadhaarBoxes"></div>
       </div>
       <div class="form-row">
-        <span class="mock-check" style="flex-shrink:0"></span>
-        <label>2. Father's / Spouse's Name <span class="var-hint">●</span></label>
-        <div class="field prefilled field-full" id="fatherName"></div>
-      </div>
-      <div class="form-row">
-        <div style="width:16px;flex-shrink:0"></div>
-        <label>2a. Mother's Name</label>
-        <div class="field field-full" id="motherName"></div>
-      </div>
-      <div class="check-row" style="margin-top:6px;">
-        <span class="mock-check" style="flex-shrink:0"></span>
-        <span style="font-size:11px;color:var(--text-muted)">3a. Gender</span>
-        <div class="radio-item"><span class="mock-radio"></span> Male</div>
-        <div class="radio-item"><span class="mock-radio"></span> Female</div>
-        <div class="radio-item"><span class="mock-radio"></span> Transgender</div>
-        &nbsp;
-        <span style="font-size:11px;color:var(--text-muted)">3b. Marital Status</span>
-        <div class="radio-item"><span class="mock-radio"></span> Single</div>
-        <div class="radio-item"><span class="mock-radio"></span> Married</div>
+        <label>6. Proof of Identity Submitted</label>
+        <div class="radio-item"><span class="mock-radio"></span> Pan Card</div>
         <div class="radio-item"><span class="mock-radio"></span> Other</div>
-        &nbsp;
-        <span style="font-size:11px;color:var(--text-muted)">3c. DOB <span class="var-hint">●</span></span>
-        <div class="date-boxes" id="dobBoxes"></div>
+        <div class="field" style="max-width:220px; flex: 1;"></div>
       </div>
-      <div class="check-row">
-        <span class="mock-check" style="flex-shrink:0"></span>
-        <span style="font-size:11px;color:var(--text-muted)">4a. Citizenship</span>
-        <div class="radio-item"><span class="mock-radio"></span> Indian</div>
-        <div class="radio-item"><span class="mock-radio"></span> Other</div>
-        <div class="field" style="max-width:130px; flex: 1;"></div>
-        <span style="font-size:11px">(ISO 3166 Code</span>
-        <div class="char-box" style="width:30px"></div>
-        <span>)</span>
-      </div>
-      <div class="check-row">
-        <span class="mock-check" style="flex-shrink:0"></span>
-        <span style="font-size:11px;color:var(--text-muted)">4b. Residential Status</span>
-        <div class="radio-item"><span class="mock-radio"></span> Resident Individual</div>
-        <div class="radio-item"><span class="mock-radio"></span> Non Resident Indian</div>
-        <div class="radio-item"><span class="mock-radio"></span> Person of Indian Origin</div>
-        <div class="radio-item"><span class="mock-radio"></span> Foreign National</div>
-      </div>
-    </div>
-    <div class="photo-box">
-      <img id="photoPreview" src="" alt="Passport Photo">
-    </div>
-  </div>
+    </div><!-- /sec-kyc -->
 
-  <!-- Tax Jurisdiction -->
-  <div class="tick-section" style="margin-top:10px;">
-    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:11.5px;margin-bottom:8px;">
-      <span class="mock-check"></span> Tick if applicable – Residence for tax purposes in jurisdiction(s) outside India
-    </div>
-    <div class="form-row">
-      <label>ISO 3166 Country Code of Jurisdiction</label>
-      <div class="char-boxes"><div class="char-box"></div><div class="char-box"></div></div>
-      <label style="margin-left:12px;min-width:auto;">Place of birth <span class="var-hint">●</span></label>
-      <div class="field prefilled" id="placeOfBirth" style="flex:1;"></div>
-    </div>
-    <div class="form-row">
-      <label>Tax Identification Number</label>
-      <div class="char-boxes" id="tinBoxes"></div>
-      <label style="margin-left:10px;min-width:auto;">ISO 3166 Country Code of Birth</label>
-      <div class="char-boxes"><div class="char-box"></div><div class="char-box"></div></div>
-    </div>
-  </div>
-
-  <div class="form-row" style="margin-top:8px;">
-    <label>5a. PAN <span class="var-hint">●</span></label>
-    <div class="char-boxes" id="panBoxes"></div>
-  </div>
-  <div class="form-row">
-    <label>5b. UID / AADHAAR <span class="var-hint">●</span></label>
-    <div class="char-boxes" id="aadhaarBoxes"></div>
-  </div>
-  <div class="form-row">
-    <label>6. Proof of Identity Submitted</label>
-    <div class="radio-item"><span class="mock-radio"></span> Pan Card</div>
-    <div class="radio-item"><span class="mock-radio"></span> Other</div>
-    <div class="field" style="max-width:220px; flex: 1;"></div>
-  </div>
-</div><!-- /sec-kyc -->
-
-<!-- ═══════════════════════════════════
+    <!-- ═══════════════════════════════════
      ADDRESS DETAILS
      ═══════════════════════════════════ -->
-<div id="sec-address">
-  <div class="page-break" data-label="── ADDRESS &amp; CONTACT DETAILS ──"></div>
+    <div id="sec-address">
+      <div class="page-break" data-label="── ADDRESS &amp; CONTACT DETAILS ──"></div>
 
-  <div class="logo-sm"><div class="logo-icon"></div>DELTAX</div>
-
-  <div class="section-header">B. Address Details</div>
-
-  <div class="check-row">
-    <span class="mock-check" style="flex-shrink:0"></span>
-    <span class="bold">1. Contact Details</span>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-bottom:10px;">
-    <div class="form-row"><label>Telephone (Office)</label><div class="field field-full" id="telOffice"></div></div>
-    <div class="form-row"><label>Mobile No <span class="var-hint">●</span></label><div class="field prefilled field-full" id="mobile"></div></div>
-    <div class="form-row"><label>Telephone (Residence)</label><div class="field field-full" id="telRes"></div></div>
-    <div class="form-row"><label>Email ID <span class="var-hint">●</span></label><div class="field prefilled field-full" id="email"></div></div>
-  </div>
-
-  <div class="check-row" style="margin-bottom:6px;">
-    <span class="mock-check" style="flex-shrink:0"></span>
-    <span class="bold">2. Residence / Correspondence Address</span>
-    <span style="font-size:11px;color:var(--text-muted)">Address Type:</span>
-    <div class="radio-item"><span class="mock-radio"></span> Residential</div>
-    <div class="radio-item"><span class="mock-radio"></span> Business</div>
-    <div class="radio-item"><span class="mock-radio"></span> Unspecified</div>
-  </div>
-  <div class="form-row"><label>Address <span class="var-hint">●</span></label><div class="field prefilled field-full" id="address" style="flex:1"></div></div>
-  <div class="g3">
-    <div class="form-row"><label>City/Town <span class="var-hint">●</span></label><div class="field prefilled field-full" id="city"></div></div>
-    <div class="form-row"><label>District</label><div class="field field-full" id="district"></div></div>
-    <div class="form-row"><label>Pin Code <span class="var-hint">●</span></label><div class="field prefilled field-full" id="pincode"></div></div>
-  </div>
-  <div class="g2" style="margin-top:6px;">
-    <div class="form-row"><label>State/U.T Code</label><div class="field field-full" id="state"></div></div>
-    <div class="form-row"><label>Country/ISO Code <span class="var-hint">●</span></label><div class="field prefilled field-full" id="country"></div></div>
-  </div>
-  <div class="form-row" style="margin-top:6px;">
-    <label>Proof of Address Submitted</label>
-    <div class="field" id="proofAddr" style="flex:1"></div>
-  </div>
-
-  <!-- C. Declaration -->
-  <div class="section-header">C. Declaration</div>
-  <div style="display:flex;gap:12px;">
-    <div style="flex:1;font-size:10.5px;line-height:1.65;background:var(--section-bg);padding:12px 14px;border:1px solid var(--border);">
-      I/We declare that the details furnished above are true and correct to the best of my knowledge and undertake all liabilities w.r.t. any incorrect information. <strong>I</strong> also confirm to inform Deltax w.r.t any changes in the future. I/We hereby consent to sharing my/our masked Aadhaar with readable QR code or my Aadhaar XML/Digilocker XML file, along with passcode and as applicable, with KRA and other Intermediaries for KYC purposes only. I/We hereby consent to receiving information from CVL KRA &amp; C-KYC Registry through SMS/Email.
-      <div class="form-row" style="margin-top:10px;">
-        <label>Date <span class="var-hint">●</span></label>
-        <div class="date-boxes" id="kycDeclDateBoxes"></div>
+      <div class="logo-sm">
+        <div class="logo-icon"></div>DELTAX
       </div>
-    </div>
-    <div class="sig-box">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg>
-      <span>F2 – Client Signature</span>
-    </div>
-  </div>
 
-  <!-- FOR OFFICE USE ONLY (KYC bottom) -->
-  <div class="office-bottom" style="margin-top:16px;">
-    <h3 style="font-size:12px;font-weight:600;margin-bottom:10px;">FOR OFFICE USE ONLY</h3>
-    <div class="form-row"><label>Name of Person who did IPV</label><div class="underline-field" style="flex:1"></div></div>
-    <div class="g2" style="margin-top:6px;">
-      <div class="form-row"><label>Designation</label><div class="underline-field field-full"></div></div>
-      <div class="form-row"><label>Employee ID</label><div class="underline-field field-full"></div></div>
-    </div>
-    <div class="form-row" style="margin-top:6px;"><label>Organization</label><div class="underline-field" style="font-weight:600;flex:1">DELTAX BROKING LTD.</div></div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;gap:20px;flex-wrap:wrap;">
-      <div>
-        <div class="form-row"><label>Date of IPV</label><div class="date-boxes" id="ipvDateBoxes"></div></div>
-        <div class="form-row" style="margin-top:6px;"><label>Signature of IPV Person</label><div style="border-bottom:1px solid var(--border-dark);width:200px;height:24px;"></div></div>
+      <div class="section-header">B. Address Details</div>
+
+      <div class="check-row">
+        <span class="mock-check" style="flex-shrink:0"></span>
+        <span class="bold">1. Contact Details</span>
       </div>
-      <div class="stamp-box">Seal / Stamp of the Intermediary</div>
-    </div>
-    <hr class="divider">
-    <div class="cb"><span class="mock-check"></span> Originals Verified and Self-Attested Document Copies Received</div>
-  </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-bottom:10px;">
+        <div class="form-row"><label>Telephone (Office)</label>
+          <div class="field field-full" id="telOffice"></div>
+        </div>
+        <div class="form-row"><label>Mobile No <span class="var-hint">●</span></label>
+          <div class="field prefilled field-full" id="mobile"></div>
+        </div>
+        <div class="form-row"><label>Telephone (Residence)</label>
+          <div class="field field-full" id="telRes"></div>
+        </div>
+        <div class="form-row"><label>Email ID <span class="var-hint">●</span></label>
+          <div class="field prefilled field-full" id="email"></div>
+        </div>
+      </div>
 
-  <!-- PAGE 5 CONTENT – Permanent Address -->
-  <div class="page-break" data-label="── PERMANENT ADDRESS &amp; RELATED PERSON ──" style="margin-top:28px;"></div>
-  <div class="logo-sm"><div class="logo-icon"></div>DELTAX</div>
+      <div class="check-row" style="margin-bottom:6px;">
+        <span class="mock-check" style="flex-shrink:0"></span>
+        <span class="bold">2. Residence / Correspondence Address</span>
+        <span style="font-size:11px;color:var(--text-muted)">Address Type:</span>
+        <div class="radio-item"><span class="mock-radio"></span> Residential</div>
+        <div class="radio-item"><span class="mock-radio"></span> Business</div>
+        <div class="radio-item"><span class="mock-radio"></span> Unspecified</div>
+      </div>
+      <div class="form-row"><label>Address <span class="var-hint">●</span></label>
+        <div class="field prefilled field-full" id="address" style="flex:1"></div>
+      </div>
+      <div class="g3">
+        <div class="form-row"><label>City/Town <span class="var-hint">●</span></label>
+          <div class="field prefilled field-full" id="city"></div>
+        </div>
+        <div class="form-row"><label>District</label>
+          <div class="field field-full" id="district"></div>
+        </div>
+        <div class="form-row"><label>Pin Code <span class="var-hint">●</span></label>
+          <div class="field prefilled field-full" id="pincode"></div>
+        </div>
+      </div>
+      <div class="g2" style="margin-top:6px;">
+        <div class="form-row"><label>State/U.T Code</label>
+          <div class="field field-full" id="state"></div>
+        </div>
+        <div class="form-row"><label>Country/ISO Code <span class="var-hint">●</span></label>
+          <div class="field prefilled field-full" id="country"></div>
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:6px;">
+        <label>Proof of Address Submitted</label>
+        <div class="field" id="proofAddr" style="flex:1"></div>
+      </div>
 
-  <div class="check-row">
-    <span class="mock-check"></span>
-    <span class="bold">3. Permanent Address</span>
-  </div>
-  <div class="addr-block">
-    <div class="form-row"><label>Address <span class="var-hint">●</span></label><div class="field prefilled field-full" id="permAddr"></div></div>
-    <div class="g3">
-      <div class="form-row"><label>City/Town <span class="var-hint">●</span></label><div class="field prefilled field-full" id="permCity"></div></div>
-      <div class="form-row"><label>District</label><div class="field field-full" id="permDistrict"></div></div>
-      <div class="form-row"><label>Pin Code <span class="var-hint">●</span></label><div class="field prefilled field-full" id="permPin"></div></div>
-    </div>
-    <div class="g2">
-      <div class="form-row"><label>State/U.T Code</label><div class="field field-full" id="permState"></div></div>
-      <div class="form-row"><label>Country/ISO Code</label><div class="field field-full" id="permCountry"></div></div>
-    </div>
-  </div>
+      <!-- C. Declaration -->
+      <div class="section-header">C. Declaration</div>
+      <div style="display:flex;gap:12px;">
+        <div
+          style="flex:1;font-size:10.5px;line-height:1.65;background:var(--section-bg);padding:12px 14px;border:1px solid var(--border);">
+          I/We declare that the details furnished above are true and correct to the best of my knowledge and undertake
+          all liabilities w.r.t. any incorrect information. <strong>I</strong> also confirm to inform Deltax w.r.t any
+          changes in the future. I/We hereby consent to sharing my/our masked Aadhaar with readable QR code or my
+          Aadhaar XML/Digilocker XML file, along with passcode and as applicable, with KRA and other Intermediaries for
+          KYC purposes only. I/We hereby consent to receiving information from CVL KRA &amp; C-KYC Registry through
+          SMS/Email.
+          <div class="form-row" style="margin-top:10px;">
+            <label>Date <span class="var-hint">●</span></label>
+            <div class="date-boxes" id="kycDeclDateBoxes"></div>
+          </div>
+        </div>
+        <div class="sig-box">
+          <img class="sigImg" src="" alt="Signature"
+            style="width: 100%; height: 100%; object-fit: contain; display: none;" />
+          <svg class="sigSvg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1" opacity="0.25">
+            <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+          </svg>
+          <span>F2 – Client Signature</span>
+        </div>
+      </div>
 
-  <div class="check-row" style="margin-top:10px;">
-    <span class="mock-check"></span>
-    <span class="bold">4. Address in the jurisdiction where applicant is resident outside India for tax purpose (if applicable)</span>
-  </div>
-  <div class="addr-block">
-    <div class="form-row"><label>Address</label><div class="field field-full"></div></div>
-    <div class="g3">
-      <div class="form-row"><label>City/Town</label><div class="field field-full"></div></div>
-      <div class="form-row"><label>District</label><div class="field field-full"></div></div>
-      <div class="form-row"><label>Pin Code</label><div class="field field-full"></div></div>
-    </div>
-    <div class="g2">
-      <div class="form-row"><label>State/U.T Code</label><div class="field field-full"></div></div>
-      <div class="form-row"><label>Country/ISO Code</label><div class="field field-full"></div></div>
-    </div>
-  </div>
+      <!-- FOR OFFICE USE ONLY (KYC bottom) -->
+      <div class="office-bottom" style="margin-top:16px;">
+        <h3 style="font-size:12px;font-weight:600;margin-bottom:10px;">FOR OFFICE USE ONLY</h3>
+        <div class="form-row"><label>Name of Person who did IPV</label>
+          <div class="underline-field" style="flex:1"></div>
+        </div>
+        <div class="g2" style="margin-top:6px;">
+          <div class="form-row"><label>Designation</label>
+            <div class="underline-field field-full"></div>
+          </div>
+          <div class="form-row"><label>Employee ID</label>
+            <div class="underline-field field-full"></div>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:6px;"><label>Organization</label>
+          <div class="underline-field" style="font-weight:600;flex:1">DELTAX BROKING LTD.</div>
+        </div>
+        <div
+          style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;gap:20px;flex-wrap:wrap;">
+          <div>
+            <div class="form-row"><label>Date of IPV</label>
+              <div class="date-boxes" id="ipvDateBoxes"></div>
+            </div>
+            <div class="form-row" style="margin-top:6px;"><label>Signature of IPV Person</label>
+              <div style="border-bottom:1px solid var(--border-dark);width:200px;height:24px;"></div>
+            </div>
+          </div>
+          <div class="stamp-box">Seal / Stamp of the Intermediary</div>
+        </div>
+        <hr class="divider">
+        <div class="cb"><span class="mock-check"></span> Originals Verified and Self-Attested Document Copies Received
+        </div>
+      </div>
 
-  <!-- D. Related Person -->
-  <div class="section-header">D. Details of Related Person</div>
-  <p class="note">(In case of additional related persons, please fill below details)</p>
-  <div class="check-row">
-    <div class="cb"><span class="mock-check"></span> Addition of Related Person</div>
-    <div class="cb"><span class="mock-check"></span> Deletion of Related Person</div>
-  </div>
-  <div class="form-row" style="margin-top:6px;"><label>KYC Number of Related Person</label><div class="char-boxes" id="relKycBoxes"></div></div>
-  <div class="check-row">
-    <span class="rl">Related Person Type</span>
-    <div class="radio-item"><span class="mock-radio"></span> Guardian of Minor</div>
-    <div class="radio-item"><span class="mock-radio"></span> Assignee</div>
-    <div class="radio-item"><span class="mock-radio"></span> Authorized Representative</div>
-  </div>
-  <div class="table-responsive">
-  <table class="grid-table" style="margin-top:6px;">
-    <tr><td class="lbl">Name</td><td colspan="3"><div class="val"></div></td></tr>
-  </table>
-  </div>
-  <p class="note">(If KYC number &amp; name are provided, below details are optional)</p>
-  <div class="section-sub">Proof of Identity of Related Person</div>
-  <div class="table-responsive">
-  <table class="grid-table">
-    <tr>
-      <td class="lbl">Identity Proof Submitted</td>
-      <td><div class="val"></div></td>
-      <td class="lbl">Number</td>
-      <td><div class="char-boxes" id="relIdBoxes"></div></td>
-    </tr>
-  </table>
-  </div>
-  <div class="form-row"><label>Expiry Date</label><div class="date-boxes" id="relExpBoxes"></div></div>
-  <div class="table-responsive">
-  <table class="grid-table">
-    <tr>
-      <td class="lbl">Others (any document notified by the Central Govt.)</td><td></td>
-      <td class="lbl">Identification No</td>
-      <td><div class="char-boxes" id="relOtherId"></div></td>
-    </tr>
-    <tr>
-      <td class="lbl">Simplified Measures Account – Document Type Code</td><td></td>
-      <td class="lbl">Identification No</td>
-      <td><div class="char-boxes" id="relSimpId"></div></td>
-    </tr>
-  </table>
-  </div>
-</div><!-- /sec-address -->
+      <!-- PAGE 5 CONTENT – Permanent Address -->
+      <div class="page-break" data-label="── PERMANENT ADDRESS &amp; RELATED PERSON ──" style="margin-top:28px;"></div>
+      <div class="logo-sm">
+        <div class="logo-icon"></div>DELTAX
+      </div>
 
-<!-- ═══════════════════════════════════
+      <div class="check-row">
+        <span class="mock-check"></span>
+        <span class="bold">3. Permanent Address</span>
+      </div>
+      <div class="addr-block">
+        <div class="form-row"><label>Address <span class="var-hint">●</span></label>
+          <div class="field prefilled field-full" id="permAddr"></div>
+        </div>
+        <div class="g3">
+          <div class="form-row"><label>City/Town <span class="var-hint">●</span></label>
+            <div class="field prefilled field-full" id="permCity"></div>
+          </div>
+          <div class="form-row"><label>District</label>
+            <div class="field field-full" id="permDistrict"></div>
+          </div>
+          <div class="form-row"><label>Pin Code <span class="var-hint">●</span></label>
+            <div class="field prefilled field-full" id="permPin"></div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="form-row"><label>State/U.T Code</label>
+            <div class="field field-full" id="permState"></div>
+          </div>
+          <div class="form-row"><label>Country/ISO Code</label>
+            <div class="field field-full" id="permCountry"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-row" style="margin-top:10px;">
+        <span class="mock-check"></span>
+        <span class="bold">4. Address in the jurisdiction where applicant is resident outside India for tax purpose (if
+          applicable)</span>
+      </div>
+      <div class="addr-block">
+        <div class="form-row"><label>Address</label>
+          <div class="field field-full"></div>
+        </div>
+        <div class="g3">
+          <div class="form-row"><label>City/Town</label>
+            <div class="field field-full"></div>
+          </div>
+          <div class="form-row"><label>District</label>
+            <div class="field field-full"></div>
+          </div>
+          <div class="form-row"><label>Pin Code</label>
+            <div class="field field-full"></div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="form-row"><label>State/U.T Code</label>
+            <div class="field field-full"></div>
+          </div>
+          <div class="form-row"><label>Country/ISO Code</label>
+            <div class="field field-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D. Related Person -->
+      <div class="section-header">D. Details of Related Person</div>
+      <p class="note">(In case of additional related persons, please fill below details)</p>
+      <div class="check-row">
+        <div class="cb"><span class="mock-check"></span> Addition of Related Person</div>
+        <div class="cb"><span class="mock-check"></span> Deletion of Related Person</div>
+      </div>
+      <div class="form-row" style="margin-top:6px;"><label>KYC Number of Related Person</label>
+        <div class="char-boxes" id="relKycBoxes"></div>
+      </div>
+      <div class="check-row">
+        <span class="rl">Related Person Type</span>
+        <div class="radio-item"><span class="mock-radio"></span> Guardian of Minor</div>
+        <div class="radio-item"><span class="mock-radio"></span> Assignee</div>
+        <div class="radio-item"><span class="mock-radio"></span> Authorized Representative</div>
+      </div>
+      <div class="table-responsive">
+        <table class="grid-table" style="margin-top:6px;">
+          <tr>
+            <td class="lbl">Name</td>
+            <td colspan="3">
+              <div class="val"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p class="note">(If KYC number &amp; name are provided, below details are optional)</p>
+      <div class="section-sub">Proof of Identity of Related Person</div>
+      <div class="table-responsive">
+        <table class="grid-table">
+          <tr>
+            <td class="lbl">Identity Proof Submitted</td>
+            <td>
+              <div class="val"></div>
+            </td>
+            <td class="lbl">Number</td>
+            <td>
+              <div class="char-boxes" id="relIdBoxes"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="form-row"><label>Expiry Date</label>
+        <div class="date-boxes" id="relExpBoxes"></div>
+      </div>
+      <div class="table-responsive">
+        <table class="grid-table">
+          <tr>
+            <td class="lbl">Others (any document notified by the Central Govt.)</td>
+            <td></td>
+            <td class="lbl">Identification No</td>
+            <td>
+              <div class="char-boxes" id="relOtherId"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Simplified Measures Account – Document Type Code</td>
+            <td></td>
+            <td class="lbl">Identification No</td>
+            <td>
+              <div class="char-boxes" id="relSimpId"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div><!-- /sec-address -->
+
+    <!-- ═══════════════════════════════════
      BANK & OTHER DETAILS
      ═══════════════════════════════════ -->
-<div id="sec-bank">
-  <div class="page-break" data-label="── BANK &amp; OTHER DETAILS ──"></div>
-  <div class="logo-sm"><div class="logo-icon"></div>DELTAX</div>
-
-  <div class="section-header">Trading Account Related Details – A. Bank Account Details</div>
-  <div class="check-row">
-    <span class="rl">Account Type</span>
-    <div class="radio-item"><span class="mock-radio"></span> Savings</div>
-    <div class="radio-item"><span class="mock-radio"></span> Current</div>
-    <div class="radio-item"><span class="mock-radio"></span> Others</div>
-    &nbsp;|&nbsp;
-    <span style="font-size:11px;">NRI Account:</span>
-    <div class="radio-item"><span class="mock-radio"></span> NRE</div>
-    <div class="radio-item"><span class="mock-radio"></span> NRO</div>
-  </div>
-  <div class="table-responsive">
-  <table class="grid-table">
-    <tr><td class="lbl">Bank Name <span class="var-hint">●</span></td><td colspan="3"><div class="val prefilled" id="bankName"></div></td></tr>
-    <tr><td class="lbl">Branch Address <span class="var-hint">●</span></td><td colspan="3"><div class="val prefilled" id="bankBranch"></div></td></tr>
-    <tr>
-      <td class="lbl">Account Number <span class="var-hint">●</span></td>
-      <td><div class="char-boxes" id="acctNoBoxes"></div></td>
-      <td class="lbl">IFSC Code <span class="var-hint">●</span></td>
-      <td><div class="char-boxes" id="ifscBoxes"></div></td>
-    </tr>
-    <tr>
-      <td class="lbl">MICR Number</td>
-      <td colspan="3"><div class="char-boxes" id="micrBoxes"></div></td>
-    </tr>
-  </table>
-  </div>
-
-  <div class="section-header">B. Other Details</div>
-  <p class="note">Gross Annual Income Details (please specify): Income Range per annum</p>
-  <div class="income-row" style="margin-bottom:10px;">
-    <div class="radio-item"><span class="mock-radio"></span> Below Rs 1 Lakh</div>
-    <div class="radio-item"><span class="mock-radio"></span> 1–5 Lakh</div>
-    <div class="radio-item"><span class="mock-radio"></span> 5–10 Lakh</div>
-    <div class="radio-item"><span class="mock-radio"></span> 10–25 Lakh</div>
-    <div class="radio-item"><span class="mock-radio"></span> 25 Lakh–1 Cr</div>
-    <div class="radio-item"><span class="mock-radio"></span> &gt;1 Cr</div>
-  </div>
-  <div class="form-row">
-    <label>Or Net-worth as on</label>
-    <div class="underline-field" style="width:120px"></div> &nbsp;date&nbsp;
-    <div class="underline-field" style="width:200px"></div>
-    <span class="note" style="margin:0">(Not older than 1 year)</span>
-  </div>
-
-  <div class="section-sub">Occupation</div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
-    <div class="radio-item"><span class="mock-radio"></span> Private Sector</div>
-    <div class="radio-item"><span class="mock-radio"></span> Public Sector</div>
-    <div class="radio-item"><span class="mock-radio"></span> Government Service</div>
-    <div class="radio-item"><span class="mock-radio"></span> Business</div>
-    <div class="radio-item"><span class="mock-radio"></span> Professional</div>
-    <div class="radio-item"><span class="mock-radio"></span> Agriculturist</div>
-    <div class="radio-item"><span class="mock-radio"></span> Retired</div>
-    <div class="radio-item"><span class="mock-radio"></span> Housewife</div>
-    <div class="radio-item"><span class="mock-radio"></span> Student</div>
-    <div class="radio-item"><span class="mock-radio"></span> Self Employed</div>
-  </div>
-  <div class="form-row">
-    <label>Others (please specify)</label>
-    <div class="underline-field" style="flex:1;max-width:300px"></div>
-  </div>
-  <div class="form-row" style="margin-top:8px;">
-    <label>Mode to receive RDD, Rights &amp; Obligations</label>
-    <div class="radio-item"><span class="mock-radio"></span> Physical</div>
-    <div class="radio-item"><span class="mock-radio"></span> Electronic</div>
-  </div>
-  <div class="check-row" style="margin-top:6px;">
-    <div class="cb"><span class="mock-check"></span> Politically Exposed Person (PEP)</div>
-    <div class="cb"><span class="mock-check"></span> Related to a Politically Exposed Person (PEP)</div>
-  </div>
-  <div class="form-row" style="margin-top:6px;">
-    <label>Commodity trading capacity</label>
-    <div class="radio-item"><span class="mock-radio"></span> Farmer / Farmer Producer Organisation</div>
-    <div class="radio-item"><span class="mock-radio"></span> Value Chain Participant</div>
-    <div class="radio-item"><span class="mock-radio"></span> Others</div>
-  </div>
-</div><!-- /sec-bank -->
-
-<!-- ═══════════════════════════════════
-     DEPOSITORY & TRADING
-     ═══════════════════════════════════ -->
-<div id="sec-depository">
-  <div class="page-break" data-label="── DEPOSITORY, TRADING PREFERENCES &amp; NOMINATION ──"></div>
-  <div class="logo-sm"><div class="logo-icon"></div>DELTAX</div>
-
-  <div class="section-header">C. Past Actions</div>
-  <p class="note">Details of any action/proceedings initiated/pending/taken by SEBI/Stock exchange/any other authority against the applicant during the last 3 years</p>
-  <div class="field field-full"></div>
-
-  <div class="section-header">D. Depository Account(s) Details <span style="font-size:11px;font-weight:400">(For Office Use Only)</span></div>
-  <div class="check-row" style="margin-bottom:8px;">
-    <span class="rl">Depository Name</span>
-    <div class="radio-item"><span class="mock-radio"></span> NSDL</div>
-    <div class="radio-item"><span class="mock-radio"></span> CDSL</div>
-  </div>
-  <div class="table-responsive">
-  <table class="grid-table">
-    <tr><td class="lbl">Depository Participant Name</td><td><div class="val"></div></td></tr>
-    <tr><td class="lbl">Beneficiary Name <span class="var-hint">●</span></td><td><div class="val prefilled" id="beneName"></div></td></tr>
-    <tr>
-      <td class="lbl">Depository ID</td><td><div class="val" style="width:160px"></div></td>
-      <td class="lbl">Beneficiary ID</td><td><div class="val"></div></td>
-    </tr>
-  </table>
-  </div>
-
-  <div class="section-header">E. Dealings Through Other Stock Brokers</div>
-  <p class="note">Whether dealing with any other stock broker/sub-broker (provide details of all)</p>
-  <div class="table-responsive">
-  <table class="grid-table">
-    <tr>
-      <td class="lbl">Name of Stock Broker</td><td><div class="val"></div></td>
-      <td class="lbl">Sub Broker, if any</td><td><div class="val"></div></td>
-    </tr>
-    <tr>
-      <td class="lbl">Client Code</td><td><div class="val"></div></td>
-      <td class="lbl">Exchange(s)</td><td><div class="val"></div></td>
-    </tr>
-    <tr><td class="lbl">Website</td><td colspan="3"><div class="val"></div></td></tr>
-    <tr><td class="lbl">Details of disputes/dues pending</td><td colspan="3"><div class="val"></div></td></tr>
-  </table>
-  </div>
-
-  <div class="section-header">F. Introducer Details <span style="font-size:11px;font-weight:400">(optional)</span></div>
-  <div class="table-responsive">
-  <table class="grid-table">
-    <tr><td class="lbl">Name of the Introducer</td><td colspan="3"><div class="val"></div></td></tr>
-    <tr><td class="lbl">Status</td><td colspan="3"><div class="val"></div></td></tr>
-    <tr><td class="lbl">Address of the Introducer</td><td colspan="3"><div class="val"></div></td></tr>
-    <tr>
-      <td class="lbl">Phone Number</td><td><div class="val"></div></td>
-      <td class="lbl">Signature (optional)</td><td style="height:40px;"></td>
-    </tr>
-  </table>
-  </div>
-</div><!-- /sec-depository -->
-
-<!-- ═══════════════════════════════════s
-     TRADING PREFERENCES
-     ═══════════════════════════════════ -->
-<div id="sec-trading">
-  <div class="section-header">G. Trading Preferences / Experience</div>
-  <div class="check-row" style="margin-bottom:8px;">
-    <div class="cb"><span class="mock-check"></span> No Prior Experience</div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
-    <div class="form-row"><label>Years in Equities</label><div class="field" style="width:80px"></div></div>
-    <div class="form-row"><label>Years in Derivatives</label><div class="field" style="width:80px"></div></div>
-    <div class="form-row"><label>Years in other Investment Fields</label><div class="field" style="width:80px"></div></div>
-  </div>
-  <p class="bold note" style="margin-bottom:5px;">Please sign in the relevant boxes where you wish to trade. The segment not chosen should be struck off by the client.</p>
-  <p class="note" style="margin-bottom:8px;">*If, in future, the client wants to trade on any new segment, a separate authorization/letter should be taken from the client by the broker.</p>
-  <div class="table-responsive">
-  <table class="seg-table">
-    <thead>
-      <tr>
-        <th>Exchanges</th>
-        <th colspan="4">BSE, NSE &amp; MSEIL</th>
-        <th>MCX &amp; NSE</th>
-      </tr>
-      <tr>
-        <th>Segments</th>
-        <th>Cash / Mutual Funds</th>
-        <th>F&amp;O</th>
-        <th>Currency</th>
-        <th>Debt</th>
-        <th>Commodity Derivatives</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td></td>
-        <td><div class="sig-cell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg><span>F3 (a)</span></div></td>
-        <td><div class="sig-cell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg><span>F3 (b)</span></div></td>
-        <td><div class="sig-cell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg><span>F3 (c)</span></div></td>
-        <td><div class="sig-cell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg><span>F3 (d)</span></div></td>
-        <td><div class="sig-cell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg><span>F3 (e)</span></div></td>
-      </tr>
-    </tbody>
-  </table>
-  </div>
-  <div class="form-row">
-    <label>If you do not wish to trade in any segment/mutual fund, please mention here</label>
-    <div class="underline-field" style="flex:1"></div>
-  </div>
-
-  <div class="section-header">H. Additional Details</div>
-  <div class="check-row" style="margin-bottom:8px;">
-    <span class="rl">(I) Receive contract notes via</span>
-    <div class="cb"><span class="mock-check"></span> (a) Physical contract note</div>
-    <div class="cb"><span class="mock-check"></span> (b) Electronic Contract Note (ECN)</div>
-  </div>
-  <div class="form-row">
-    <label>If ECN, specify your Email ID <span class="var-hint">●</span></label>
-    <div class="field prefilled" id="ecnEmail" style="min-width:250px; flex:1"></div>
-  </div>
-  <div class="check-row" style="margin-top:6px;">
-    <span class="rl">(II) Internet / wireless / mobile trading</span>
-    <div class="radio-item"><span class="mock-radio"></span> Yes</div>
-    <div class="radio-item"><span class="mock-radio"></span> No</div>
-  </div>
-
-  <div class="section-header">I. Nomination Details</div>
-  <p class="note">(Please tick the appropriate options)</p>
-  <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
-    <div class="cb"><span class="mock-check"></span> I / We do wish to nominate (Fill Annexure 1A)</div>
-    <div class="cb"><span class="mock-check"></span> I / We do not wish to nominate (Fill Annexure 1B)</div>
-  </div>
-</div><!-- /sec-trading -->
-
-<!-- ═══════════════════════════════════
-     INTERNET TRADING DECLARATION
-     ═══════════════════════════════════ -->
-<div id="sec-ibt">
-  <div class="page-break" data-label="── INTERNET &amp; WIRELESS TRADING DECLARATION ──"></div>
-  <div class="logo-sm"><div class="logo-icon"></div>DELTAX</div>
-
-  <h2 style="font-size:13px;font-weight:600;margin-bottom:5px;">Internet &amp; wireless technology based trading facility provided by stock broker to the client</h2>
-  <p class="note">(All the clauses mentioned in the "Rights and Obligations" document(s) shall be applicable. Additionally, the clauses mentioned herein shall also be applicable.)</p>
-
-  <div class="decl-text" style="margin-top:10px;">
-    <p><strong>1.</strong> Stock broker is eligible for providing Internet Based trading (IBT) and securities trading through the use of wireless technology that shall include the use of devices such as mobile phone, laptop with datacard, etc. which use Internet Protocol (IP). The stock broker shall comply with all requirements applicable to internet based trading/securities trading using wireless technology as may be specified by SEBI &amp; the Exchanges from time to time.</p>
-    <p><strong>2.</strong> The client is desirous of investing/trading in securities and for this purpose, the client is desirous of using either the internet based trading facility or the facility for securities trading through use of wireless technology. The Stock broker shall provide the Stock broker's IBT Service to the Client, and the Client shall avail of the Stock broker's IBT Service, on and subject to SEBI/Exchanges Provisions and the terms and conditions specified on the Stock broker's IBT website provided that they are in line with the norms prescribed by Exchanges/SEBI.</p>
-    <p><strong>3.</strong> The stock broker shall bring to the notice of client the features, risks, responsibilities, obligations and liabilities associated with securities trading through wireless technology/internet/smart order routing or any other technology should be brought to the notice of the client by the stock broker.</p>
-    <p><strong>4.</strong> The stock broker shall make the client aware that the Stock Broker's IBT system itself generates the initial password and its password policy is as stipulated in line with norms prescribed by Exchanges/SEBI.</p>
-    <p><strong>5.</strong> The Client shall be responsible for keeping the Username and Password confidential and secure and shall be solely responsible for all orders entered and transactions done by any person whosoever through the Stock broker's IBT System using the Client's Username and/or Password whether or not such a person was authorized to do so. Also the client is aware that authentication technologies and strict security measures are required for the internet trading/securities trading through wireless technology through order routed system and undertakes to ensure that the password of the client and/or his authorized representative are not revealed to any third party including employees and dealers of the stock broker.</p>
-    <p><strong>6.</strong> The Client shall immediately notify the Stock broker in writing if he forgets his password, discovers security flaw in Stock Broker's IBT System, discovers/suspects discrepancies/unauthorized access through his username/password/account with full details of such unauthorized use, the date, the manner and the transactions effected pursuant to such unauthorized use, etc.</p>
-    <p><strong>7.</strong> The Client is fully aware of and understands the risks associated with availing of a service for routing orders over the internet/securities trading through wireless technology and Client shall be fully liable and responsible for any and all acts done in the Client's Username/password in any manner whatsoever.</p>
-    <p><strong>8.</strong> The stock broker shall send the order/trade confirmation through email to the client at his request. The client is aware that the order/trade confirmation is also provided on the web portal. In case client is trading using wireless technology, the stock broker shall send the order/trade confirmation on the device of the client.</p>
-    <p><strong>9.</strong> The client is aware that trading over the internet involves many uncertain factors and complex hardware, software, systems, communication lines, peripherals, etc. are susceptible to interruptions and dislocations. The Stock broker and the Exchange do not make any representation or warranty that the Stock broker's IBT Service will be available to the Client at all times without any interruption.</p>
-    <p><strong>10.</strong> The Client shall not have any claim against the Exchange or the Stockbroker on account of any suspension, interruption, non-availability or malfunctioning of the Stock broker's IBT System or Service or the Exchange's service or systems or nonexecution of his orders due to any link / system failure at the Client/Stock brokers/Exchange end for any reason beyond the control of the stockbroker/Exchanges.</p>
-  </div>
-
-  <div class="section-header">Declaration</div>
-  <div style="background:var(--section-bg);border:1px solid var(--border);padding:12px 14px;margin-bottom:14px;border-radius:2px;">
-    <p style="font-size:11px;line-height:1.7;margin-bottom:6px;"><strong>1.</strong> I/We hereby declare that the details furnished above are true and correct to the best of my/our knowledge and belief and I/we undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or untrue or misleading or misrepresenting, I am/we are aware that I/we may be held liable for it.</p>
-    <p style="font-size:11px;line-height:1.7;margin-bottom:6px;"><strong>2.</strong> I/We confirm having read/been explained and understood the contents of the document on policy and procedures of the stock broker and the tariff sheet.</p>
-    <p style="font-size:11px;line-height:1.7;"><strong>3.</strong> I/We further confirm having read and understood the contents of the 'Rights and Obligations' document(s) and 'Risk Disclosure Document'. I/We do hereby agree to be bound by such provisions as outlined in these documents. I/We have also been informed that the standard set of documents has been displayed for Information on stock broker's designated website, if any.</p>
-  </div>
-
-  <div class="decl-wrap">
-    <div style="flex:1;min-width:260px;">
-      <div class="form-row" style="margin-bottom:12px;">
-        <label>Client Name <span class="var-hint">●</span></label>
-        <div class="underline-field prefilled" id="clientNameDecl" style="flex:1"></div>
+    <div id="sec-bank">
+      <div class="page-break" data-label="── BANK &amp; OTHER DETAILS ──"></div>
+      <div class="logo-sm">
+        <div class="logo-icon"></div>DELTAX
       </div>
-      <div class="form-row" style="margin-bottom:12px;">
-        <label>Place <span class="var-hint">●</span></label>
-        <div class="underline-field prefilled" id="placeDecl" style="flex:1"></div>
+
+      <div class="section-header">Trading Account Related Details – A. Bank Account Details</div>
+      <div class="check-row">
+        <span class="rl">Account Type</span>
+        <div class="radio-item"><span class="mock-radio"></span> Savings</div>
+        <div class="radio-item"><span class="mock-radio"></span> Current</div>
+        <div class="radio-item"><span class="mock-radio"></span> Others</div>
+        &nbsp;|&nbsp;
+        <span style="font-size:11px;">NRI Account:</span>
+        <div class="radio-item"><span class="mock-radio"></span> NRE</div>
+        <div class="radio-item"><span class="mock-radio"></span> NRO</div>
+      </div>
+      <div class="table-responsive">
+        <table class="grid-table">
+          <tr>
+            <td class="lbl">Bank Name <span class="var-hint">●</span></td>
+            <td colspan="3">
+              <div class="val prefilled" id="bankName"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Branch Address <span class="var-hint">●</span></td>
+            <td colspan="3">
+              <div class="val prefilled" id="bankBranch"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Account Number <span class="var-hint">●</span></td>
+            <td>
+              <div class="char-boxes" id="acctNoBoxes"></div>
+            </td>
+            <td class="lbl">IFSC Code <span class="var-hint">●</span></td>
+            <td>
+              <div class="char-boxes" id="ifscBoxes"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">MICR Number</td>
+            <td colspan="3">
+              <div class="char-boxes" id="micrBoxes"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="section-header">B. Other Details</div>
+      <p class="note">Gross Annual Income Details (please specify): Income Range per annum</p>
+      <div class="income-row" style="margin-bottom:10px;">
+        <div class="radio-item"><span class="mock-radio"></span> Below Rs 1 Lakh</div>
+        <div class="radio-item"><span class="mock-radio"></span> 1–5 Lakh</div>
+        <div class="radio-item"><span class="mock-radio"></span> 5–10 Lakh</div>
+        <div class="radio-item"><span class="mock-radio"></span> 10–25 Lakh</div>
+        <div class="radio-item"><span class="mock-radio"></span> 25 Lakh–1 Cr</div>
+        <div class="radio-item"><span class="mock-radio"></span> &gt;1 Cr</div>
       </div>
       <div class="form-row">
-        <label>Date <span class="var-hint">●</span></label>
-        <div class="date-boxes" id="declDateBoxes"></div>
+        <label>Or Net-worth as on</label>
+        <div class="underline-field" style="width:120px"></div> &nbsp;date&nbsp;
+        <div class="underline-field" style="width:200px"></div>
+        <span class="note" style="margin:0">(Not older than 1 year)</span>
       </div>
-    </div>
-    <div class="sig-box" style="min-width:130px;min-height:80px;">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><path d="M20 20H4M12 4v12M7 9l5-5 5 5"/></svg>
-      <span style="font-size:10px;">F4 – Client Signature</span>
-    </div>
-  </div>
 
-  <!-- Variable legend -->
-  <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:10px;display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-muted);">
-    <span style="color:var(--accent);font-family:'IBM Plex Mono',monospace;">●</span>
-    Fields marked <strong style="color:var(--prefill-color)">●</strong> are pre-filled from <code style="font-size:10px;background:var(--section-bg);padding:1px 5px;border-radius:2px;">FORM_DATA</code> — update values at top of script before deployment.
-  </div>
-</div><!-- /sec-ibt -->
+      <div class="section-sub">Occupation</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+        <div class="radio-item"><span class="mock-radio"></span> Private Sector</div>
+        <div class="radio-item"><span class="mock-radio"></span> Public Sector</div>
+        <div class="radio-item"><span class="mock-radio"></span> Government Service</div>
+        <div class="radio-item"><span class="mock-radio"></span> Business</div>
+        <div class="radio-item"><span class="mock-radio"></span> Professional</div>
+        <div class="radio-item"><span class="mock-radio"></span> Agriculturist</div>
+        <div class="radio-item"><span class="mock-radio"></span> Retired</div>
+        <div class="radio-item"><span class="mock-radio"></span> Housewife</div>
+        <div class="radio-item"><span class="mock-radio"></span> Student</div>
+        <div class="radio-item"><span class="mock-radio"></span> Self Employed</div>
+      </div>
+      <div class="form-row">
+        <label>Others (please specify)</label>
+        <div class="underline-field" style="flex:1;max-width:300px"></div>
+      </div>
+      <div class="form-row" style="margin-top:8px;">
+        <label>Mode to receive RDD, Rights &amp; Obligations</label>
+        <div class="radio-item"><span class="mock-radio"></span> Physical</div>
+        <div class="radio-item"><span class="mock-radio"></span> Electronic</div>
+      </div>
+      <div class="check-row" style="margin-top:6px;">
+        <div class="cb"><span class="mock-check"></span> Politically Exposed Person (PEP)</div>
+        <div class="cb"><span class="mock-check"></span> Related to a Politically Exposed Person (PEP)</div>
+      </div>
+      <div class="form-row" style="margin-top:6px;">
+        <label>Commodity trading capacity</label>
+        <div class="radio-item"><span class="mock-radio"></span> Farmer / Farmer Producer Organisation</div>
+        <div class="radio-item"><span class="mock-radio"></span> Value Chain Participant</div>
+        <div class="radio-item"><span class="mock-radio"></span> Others</div>
+      </div>
+    </div><!-- /sec-bank -->
 
-</div><!-- /.page -->
+    <!-- ═══════════════════════════════════
+     DEPOSITORY & TRADING
+     ═══════════════════════════════════ -->
+    <div id="sec-depository">
+      <div class="page-break" data-label="── DEPOSITORY, TRADING PREFERENCES &amp; NOMINATION ──"></div>
+      <div class="logo-sm">
+        <div class="logo-icon"></div>DELTAX
+      </div>
+
+      <div class="section-header">C. Past Actions</div>
+      <p class="note">Details of any action/proceedings initiated/pending/taken by SEBI/Stock exchange/any other
+        authority against the applicant during the last 3 years</p>
+      <div class="field field-full"></div>
+
+      <div class="section-header">D. Depository Account(s) Details <span style="font-size:11px;font-weight:400">(For
+          Office Use Only)</span></div>
+      <div class="check-row" style="margin-bottom:8px;">
+        <span class="rl">Depository Name</span>
+        <div class="radio-item"><span class="mock-radio"></span> NSDL</div>
+        <div class="radio-item"><span class="mock-radio"></span> CDSL</div>
+      </div>
+      <div class="table-responsive">
+        <table class="grid-table">
+          <tr>
+            <td class="lbl">Depository Participant Name</td>
+            <td>
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Beneficiary Name <span class="var-hint">●</span></td>
+            <td>
+              <div class="val prefilled" id="beneName"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Depository ID</td>
+            <td>
+              <div class="val" style="width:160px"></div>
+            </td>
+            <td class="lbl">Beneficiary ID</td>
+            <td>
+              <div class="val"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="section-header">E. Dealings Through Other Stock Brokers</div>
+      <p class="note">Whether dealing with any other stock broker/sub-broker (provide details of all)</p>
+      <div class="table-responsive">
+        <table class="grid-table">
+          <tr>
+            <td class="lbl">Name of Stock Broker</td>
+            <td>
+              <div class="val"></div>
+            </td>
+            <td class="lbl">Sub Broker, if any</td>
+            <td>
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Client Code</td>
+            <td>
+              <div class="val"></div>
+            </td>
+            <td class="lbl">Exchange(s)</td>
+            <td>
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Website</td>
+            <td colspan="3">
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Details of disputes/dues pending</td>
+            <td colspan="3">
+              <div class="val"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="section-header">F. Introducer Details <span style="font-size:11px;font-weight:400">(optional)</span>
+      </div>
+      <div class="table-responsive">
+        <table class="grid-table">
+          <tr>
+            <td class="lbl">Name of the Introducer</td>
+            <td colspan="3">
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Status</td>
+            <td colspan="3">
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Address of the Introducer</td>
+            <td colspan="3">
+              <div class="val"></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">Phone Number</td>
+            <td>
+              <div class="val"></div>
+            </td>
+            <td class="lbl">Signature (optional)</td>
+            <td style="height:40px;"></td>
+          </tr>
+        </table>
+      </div>
+    </div><!-- /sec-depository -->
+
+    <!-- ═══════════════════════════════════s
+     TRADING PREFERENCES
+     ═══════════════════════════════════ -->
+    <div id="sec-trading">
+      <div class="section-header">G. Trading Preferences / Experience</div>
+      <div class="check-row" style="margin-bottom:8px;">
+        <div class="cb"><span class="mock-check"></span> No Prior Experience</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div class="form-row"><label>Years in Equities</label>
+          <div class="field" style="width:80px"></div>
+        </div>
+        <div class="form-row"><label>Years in Derivatives</label>
+          <div class="field" style="width:80px"></div>
+        </div>
+        <div class="form-row"><label>Years in other Investment Fields</label>
+          <div class="field" style="width:80px"></div>
+        </div>
+      </div>
+      <p class="bold note" style="margin-bottom:5px;">Please sign in the relevant boxes where you wish to trade. The
+        segment not chosen should be struck off by the client.</p>
+      <p class="note" style="margin-bottom:8px;">*If, in future, the client wants to trade on any new segment, a
+        separate authorization/letter should be taken from the client by the broker.</p>
+      <div class="table-responsive">
+        <table class="seg-table">
+          <thead>
+            <tr>
+              <th>Exchanges</th>
+              <th colspan="4">BSE, NSE &amp; MSEIL</th>
+              <th>MCX &amp; NSE</th>
+            </tr>
+            <tr>
+              <th>Segments</th>
+              <th>Cash / Mutual Funds</th>
+              <th>F&amp;O</th>
+              <th>Currency</th>
+              <th>Debt</th>
+              <th>Commodity Derivatives</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td></td>
+              <td>
+                <div class="sig-cell"><img class="sigImg" src="" alt="Signature"
+                    style="width: 100%; height: 100%; object-fit: contain; display: none;" /><svg class="sigSvg"
+                    width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    opacity="0.25">
+                    <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+                  </svg><span>F3 (a)</span></div>
+              </td>
+              <td>
+                <div class="sig-cell"><img class="sigImg" src="" alt="Signature"
+                    style="width: 100%; height: 100%; object-fit: contain; display: none;" /><svg class="sigSvg"
+                    width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    opacity="0.25">
+                    <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+                  </svg><span>F3 (b)</span></div>
+              </td>
+              <td>
+                <div class="sig-cell"><img class="sigImg" src="" alt="Signature"
+                    style="width: 100%; height: 100%; object-fit: contain; display: none;" /><svg class="sigSvg"
+                    width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    opacity="0.25">
+                    <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+                  </svg><span>F3 (c)</span></div>
+              </td>
+              <td>
+                <div class="sig-cell"><img class="sigImg" src="" alt="Signature"
+                    style="width: 100%; height: 100%; object-fit: contain; display: none;" /><svg class="sigSvg"
+                    width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    opacity="0.25">
+                    <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+                  </svg><span>F3 (d)</span></div>
+              </td>
+              <td>
+                <div class="sig-cell"><img class="sigImg" src="" alt="Signature"
+                    style="width: 100%; height: 100%; object-fit: contain; display: none;" /><svg class="sigSvg"
+                    width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    opacity="0.25">
+                    <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+                  </svg><span>F3 (e)</span></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="form-row">
+        <label>If you do not wish to trade in any segment/mutual fund, please mention here</label>
+        <div class="underline-field" style="flex:1"></div>
+      </div>
+
+      <div class="section-header">H. Additional Details</div>
+      <div class="check-row" style="margin-bottom:8px;">
+        <span class="rl">(I) Receive contract notes via</span>
+        <div class="cb"><span class="mock-check"></span> (a) Physical contract note</div>
+        <div class="cb"><span class="mock-check"></span> (b) Electronic Contract Note (ECN)</div>
+      </div>
+      <div class="form-row">
+        <label>If ECN, specify your Email ID <span class="var-hint">●</span></label>
+        <div class="field prefilled" id="ecnEmail" style="min-width:250px; flex:1"></div>
+      </div>
+      <div class="check-row" style="margin-top:6px;">
+        <span class="rl">(II) Internet / wireless / mobile trading</span>
+        <div class="radio-item"><span class="mock-radio"></span> Yes</div>
+        <div class="radio-item"><span class="mock-radio"></span> No</div>
+      </div>
+
+      <div class="section-header">I. Nomination Details</div>
+      <p class="note">(Please tick the appropriate options)</p>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
+        <div class="cb"><span class="mock-check"></span> I / We do wish to nominate (Fill Annexure 1A)</div>
+        <div class="cb"><span class="mock-check"></span> I / We do not wish to nominate (Fill Annexure 1B)</div>
+      </div>
+    </div><!-- /sec-trading -->
+
+    <!-- ═══════════════════════════════════
+     INTERNET TRADING DECLARATION
+     ═══════════════════════════════════ -->
+    <div id="sec-ibt">
+      <div class="page-break" data-label="── INTERNET &amp; WIRELESS TRADING DECLARATION ──"></div>
+      <div class="logo-sm">
+        <div class="logo-icon"></div>DELTAX
+      </div>
+
+      <h2 style="font-size:13px;font-weight:600;margin-bottom:5px;">Internet &amp; wireless technology based trading
+        facility provided by stock broker to the client</h2>
+      <p class="note">(All the clauses mentioned in the "Rights and Obligations" document(s) shall be applicable.
+        Additionally, the clauses mentioned herein shall also be applicable.)</p>
+
+      <div class="decl-text" style="margin-top:10px;">
+        <p><strong>1.</strong> Stock broker is eligible for providing Internet Based trading (IBT) and securities
+          trading through the use of wireless technology that shall include the use of devices such as mobile phone,
+          laptop with datacard, etc. which use Internet Protocol (IP). The stock broker shall comply with all
+          requirements applicable to internet based trading/securities trading using wireless technology as may be
+          specified by SEBI &amp; the Exchanges from time to time.</p>
+        <p><strong>2.</strong> The client is desirous of investing/trading in securities and for this purpose, the
+          client is desirous of using either the internet based trading facility or the facility for securities trading
+          through use of wireless technology. The Stock broker shall provide the Stock broker's IBT Service to the
+          Client, and the Client shall avail of the Stock broker's IBT Service, on and subject to SEBI/Exchanges
+          Provisions and the terms and conditions specified on the Stock broker's IBT website provided that they are in
+          line with the norms prescribed by Exchanges/SEBI.</p>
+        <p><strong>3.</strong> The stock broker shall bring to the notice of client the features, risks,
+          responsibilities, obligations and liabilities associated with securities trading through wireless
+          technology/internet/smart order routing or any other technology should be brought to the notice of the client
+          by the stock broker.</p>
+        <p><strong>4.</strong> The stock broker shall make the client aware that the Stock Broker's IBT system itself
+          generates the initial password and its password policy is as stipulated in line with norms prescribed by
+          Exchanges/SEBI.</p>
+        <p><strong>5.</strong> The Client shall be responsible for keeping the Username and Password confidential and
+          secure and shall be solely responsible for all orders entered and transactions done by any person whosoever
+          through the Stock broker's IBT System using the Client's Username and/or Password whether or not such a person
+          was authorized to do so. Also the client is aware that authentication technologies and strict security
+          measures are required for the internet trading/securities trading through wireless technology through order
+          routed system and undertakes to ensure that the password of the client and/or his authorized representative
+          are not revealed to any third party including employees and dealers of the stock broker.</p>
+        <p><strong>6.</strong> The Client shall immediately notify the Stock broker in writing if he forgets his
+          password, discovers security flaw in Stock Broker's IBT System, discovers/suspects discrepancies/unauthorized
+          access through his username/password/account with full details of such unauthorized use, the date, the manner
+          and the transactions effected pursuant to such unauthorized use, etc.</p>
+        <p><strong>7.</strong> The Client is fully aware of and understands the risks associated with availing of a
+          service for routing orders over the internet/securities trading through wireless technology and Client shall
+          be fully liable and responsible for any and all acts done in the Client's Username/password in any manner
+          whatsoever.</p>
+        <p><strong>8.</strong> The stock broker shall send the order/trade confirmation through email to the client at
+          his request. The client is aware that the order/trade confirmation is also provided on the web portal. In case
+          client is trading using wireless technology, the stock broker shall send the order/trade confirmation on the
+          device of the client.</p>
+        <p><strong>9.</strong> The client is aware that trading over the internet involves many uncertain factors and
+          complex hardware, software, systems, communication lines, peripherals, etc. are susceptible to interruptions
+          and dislocations. The Stock broker and the Exchange do not make any representation or warranty that the Stock
+          broker's IBT Service will be available to the Client at all times without any interruption.</p>
+        <p><strong>10.</strong> The Client shall not have any claim against the Exchange or the Stockbroker on account
+          of any suspension, interruption, non-availability or malfunctioning of the Stock broker's IBT System or
+          Service or the Exchange's service or systems or nonexecution of his orders due to any link / system failure at
+          the Client/Stock brokers/Exchange end for any reason beyond the control of the stockbroker/Exchanges.</p>
+      </div>
+
+      <div class="section-header">Declaration</div>
+      <div
+        style="background:var(--section-bg);border:1px solid var(--border);padding:12px 14px;margin-bottom:14px;border-radius:2px;">
+        <p style="font-size:11px;line-height:1.7;margin-bottom:6px;"><strong>1.</strong> I/We hereby declare that the
+          details furnished above are true and correct to the best of my/our knowledge and belief and I/we undertake to
+          inform you of any changes therein, immediately. In case any of the above information is found to be false or
+          untrue or misleading or misrepresenting, I am/we are aware that I/we may be held liable for it.</p>
+        <p style="font-size:11px;line-height:1.7;margin-bottom:6px;"><strong>2.</strong> I/We confirm having read/been
+          explained and understood the contents of the document on policy and procedures of the stock broker and the
+          tariff sheet.</p>
+        <p style="font-size:11px;line-height:1.7;"><strong>3.</strong> I/We further confirm having read and understood
+          the contents of the 'Rights and Obligations' document(s) and 'Risk Disclosure Document'. I/We do hereby agree
+          to be bound by such provisions as outlined in these documents. I/We have also been informed that the standard
+          set of documents has been displayed for Information on stock broker's designated website, if any.</p>
+      </div>
+
+      <div class="decl-wrap">
+        <div style="flex:1;min-width:260px;">
+          <div class="form-row" style="margin-bottom:12px;">
+            <label>Client Name <span class="var-hint">●</span></label>
+            <div class="underline-field prefilled" id="clientNameDecl" style="flex:1"></div>
+          </div>
+          <div class="form-row" style="margin-bottom:12px;">
+            <label>Place <span class="var-hint">●</span></label>
+            <div class="underline-field prefilled" id="placeDecl" style="flex:1"></div>
+          </div>
+          <div class="form-row">
+            <label>Date <span class="var-hint">●</span></label>
+            <div class="date-boxes" id="declDateBoxes"></div>
+          </div>
+        </div>
+        <div class="sig-box" style="min-width:130px;min-height:80px;">
+          <img class="sigImg" src="" alt="Signature"
+            style="width: 100%; height: 100%; object-fit: contain; display: none;" />
+          <svg class="sigSvg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1" opacity="0.25">
+            <path d="M20 20H4M12 4v12M7 9l5-5 5 5" />
+          </svg>
+          <span style="font-size:10px;">F4 – Client Signature</span>
+        </div>
+      </div>
+
+      <!-- Variable legend -->
+      <div
+        style="margin-top:20px;border-top:1px solid var(--border);padding-top:10px;display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-muted);">
+        <span style="color:var(--accent);font-family:'IBM Plex Mono',monospace;">●</span>
+        Fields marked <strong style="color:var(--prefill-color)">●</strong> are pre-filled from <code
+          style="font-size:10px;background:var(--section-bg);padding:1px 5px;border-radius:2px;">FORM_DATA</code> —
+        update values at top of script before deployment.
+      </div>
+    </div><!-- /sec-ibt -->
+
+  </div><!-- /.page -->
 
 
-<script>
-// ═══════════════════════════════════════════════════
-// VARIABLES — update these with real client data
-// ═══════════════════════════════════════════════════
-const FORM_DATA = {
-  // Identity
-  FULL_NAME:          "RAHUL SHARMA",
-  MAIDEN_NAME:        "",
-  FATHER_SPOUSE_NAME: "SURESH SHARMA",
-  MOTHER_NAME:        "SUNITA SHARMA",
-  DOB:                "15081990",        // DDMMYYYY
-  PLACE_OF_BIRTH:     "Mumbai",
-  PAN:                "ABCDE1234F",      // 10 chars
-  AADHAAR:            "123456789012",    // 12 digits
+  <script>
+    // ═══════════════════════════════════════════════════
+    // VARIABLES — update these with real client data
+    // ═══════════════════════════════════════════════════
+    var FORM_DATA = {
+      FULL_NAME: '',
+      MAIDEN_NAME: '',
+      FATHER_SPOUSE_NAME: '',
+      MOTHER_NAME: '',
+      DOB: '',
+      PLACE_OF_BIRTH: '',
+      PAN: '',
+      AADHAAR: '',
+      GENDER: '',
+      TEL_OFFICE: '',
+      MOBILE_NO: '',
+      TEL_RESIDENCE: '',
+      EMAIL_ID: '',
+      ADDRESS_LINE: '',
+      CITY: '',
+      DISTRICT: '',
+      PIN_CODE: '',
+      STATE: '',
+      COUNTRY: 'India',
+      PROOF_OF_ADDRESS: '',
+      PERM_ADDRESS: '',
+      PERM_CITY: '',
+      PERM_DISTRICT: '',
+      PERM_PIN: '',
+      PERM_STATE: '',
+      PERM_COUNTRY: 'India',
+      BANK_NAME: '',
+      BANK_BRANCH: '',
+      ACCOUNT_NO: '',
+      IFSC_CODE: '',
+      MICR_NO: '',
+      NAME_AS_PER_BANK: '',
+      BENEFICIARY_NAME: '',
+      ECN_EMAIL: '',
+      CLIENT_NAME: '',
+      PLACE: '',
+      DECLARE_DATE: '',
+      PHOTO_BASE64: '',
+      SELFIE_BASE64: '',
+      SIGNATURE_BASE64: '',
+    };
+    // ═══════════════════════════════════════════════════
 
-  // Contact
-  TEL_OFFICE:         "",
-  MOBILE_NO:          "9876543210",
-  TEL_RESIDENCE:      "",
-  EMAIL_ID:           "rahul@example.com",
-
-  // Correspondence Address
-  ADDRESS_LINE:       "Flat 4B, Green Avenue, Andheri West",
-  CITY:               "Mumbai",
-  DISTRICT:           "Mumbai Suburban",
-  PIN_CODE:           "400053",
-  STATE:              "Maharashtra",
-  COUNTRY:            "India",
-  PROOF_OF_ADDRESS:   "Aadhaar Card",
-
-  // Permanent Address
-  PERM_ADDRESS:       "Flat 4B, Green Avenue, Andheri West",
-  PERM_CITY:          "Mumbai",
-  PERM_DISTRICT:      "Mumbai Suburban",
-  PERM_PIN:           "400053",
-  PERM_STATE:         "Maharashtra",
-  PERM_COUNTRY:       "India",
-
-  // Bank
-  BANK_NAME:          "HDFC Bank",
-  BANK_BRANCH:        "Andheri West Branch, Mumbai – 400053",
-  ACCOUNT_NO:         "50100123456789",  // up to 18 chars
-  IFSC_CODE:          "HDFC0001234",     // 11 chars
-  MICR_NO:            "400240025",       // 9 digits
-
-  // Depository / Trading
-  BENEFICIARY_NAME:   "RAHUL SHARMA",
-  ECN_EMAIL:          "rahul@example.com",
-
-  // Declaration
-  CLIENT_NAME:        "RAHUL SHARMA",
-  PLACE:              "Mumbai",
-  DECLARE_DATE:       "05052026",        // DDMMYYYY
-  PHOTO_BASE64:       "",                // Insert Base64 Image string here
-};
-// ═══════════════════════════════════════════════════
-
-// Render char/kyc boxes
-function renderCharBoxes(id, value='', count=null) {
-  const c = document.getElementById(id);
-  if (!c) return;
-  const n = count || (value.length || 14);
-  for (let i = 0; i < n; i++) {
-    const div = document.createElement('div');
-    div.className = 'char-box';
-    div.textContent = value[i] || '';
-    if (value[i] && value[i].trim()) div.classList.add('prefilled');
-    c.appendChild(div);
-  }
-}
-
-function renderKycBoxes(id, value='', count=14) {
-  const c = document.getElementById(id);
-  if (!c) return;
-  for (let i = 0; i < count; i++) {
-    const div = document.createElement('div');
-    div.className = 'kyc-box';
-    div.textContent = value[i] || '';
-    c.appendChild(div);
-  }
-}
-
-function renderDateBoxes(id, value='') {
-  const c = document.getElementById(id);
-  if (!c) return;
-  [0,1,null,2,3,null,4,5,6,7].forEach(idx => {
-    if (idx === null) {
-      const s = document.createElement('span');
-      s.className = 'date-sep'; s.textContent = '/';
-      c.appendChild(s);
-    } else {
-      const div = document.createElement('div');
-      div.className = 'date-box';
-      div.textContent = value[idx] || '';
-      if (value[idx]) div.classList.add('prefilled');
-      c.appendChild(div);
+    // Render char/kyc boxes
+    function renderCharBoxes(id, value = '', count = null) {
+      const c = document.getElementById(id);
+      if (!c) return;
+      c.innerHTML = ''; // Clear existing boxes for safe re-render
+      const safeValue = value || '';
+      const n = count || (safeValue.length || 14);
+      for (let i = 0; i < n; i++) {
+        const div = document.createElement('div');
+        div.className = 'char-box';
+        div.textContent = safeValue[i] || '';
+        if (safeValue[i] && safeValue[i].trim()) div.classList.add('prefilled');
+        c.appendChild(div);
+      }
     }
-  });
-}
 
-window.onload = () => {
-  // Load Image Base64
-  document.getElementById('photoPreview').src = FORM_DATA.PHOTO_BASE64;
+    function renderKycBoxes(id, value = '', count = 14) {
+      const c = document.getElementById(id);
+      if (!c) return;
+      c.innerHTML = ''; // Clear existing boxes for safe re-render
+      const safeValue = value || '';
+      for (let i = 0; i < count; i++) {
+        const div = document.createElement('div');
+        div.className = 'kyc-box';
+        div.textContent = safeValue[i] || '';
+        c.appendChild(div);
+      }
+    }
 
-  // KYC identity
-  document.getElementById('fullName').textContent        = FORM_DATA.FULL_NAME;
-  document.getElementById('maidenName').textContent      = FORM_DATA.MAIDEN_NAME;
-  document.getElementById('fatherName').textContent      = FORM_DATA.FATHER_SPOUSE_NAME;
-  document.getElementById('motherName').textContent      = FORM_DATA.MOTHER_NAME;
-  document.getElementById('placeOfBirth').textContent    = FORM_DATA.PLACE_OF_BIRTH;
+    function renderDateBoxes(id, value = '') {
+      const c = document.getElementById(id);
+      if (!c) return;
+      c.innerHTML = ''; // Clear existing boxes for safe re-render
+      const safeValue = value || '';
+      [0, 1, null, 2, 3, null, 4, 5, 6, 7].forEach(idx => {
+        if (idx === null) {
+          const s = document.createElement('span');
+          s.className = 'date-sep'; s.textContent = '/';
+          c.appendChild(s);
+        } else {
+          const div = document.createElement('div');
+          div.className = 'date-box';
+          div.textContent = safeValue[idx] || '';
+          if (safeValue[idx]) div.classList.add('prefilled');
+          c.appendChild(div);
+        }
+      });
+    }
 
-  // Contact
-  document.getElementById('mobile').textContent          = FORM_DATA.MOBILE_NO;
-  document.getElementById('email').textContent           = FORM_DATA.EMAIL_ID;
-  document.getElementById('telOffice').textContent       = FORM_DATA.TEL_OFFICE;
-  document.getElementById('telRes').textContent          = FORM_DATA.TEL_RESIDENCE;
+    // Named function so injected JS can call it reliably
+    function renderForm() {
+      // Load Image Base64
+      document.getElementById('photoPreview').src = FORM_DATA.PHOTO_BASE64 || '';
 
-  // Correspondence address
-  document.getElementById('address').textContent         = FORM_DATA.ADDRESS_LINE;
-  document.getElementById('city').textContent            = FORM_DATA.CITY;
-  document.getElementById('district').textContent        = FORM_DATA.DISTRICT;
-  document.getElementById('pincode').textContent         = FORM_DATA.PIN_CODE;
-  document.getElementById('state').textContent           = FORM_DATA.STATE;
-  document.getElementById('country').textContent         = FORM_DATA.COUNTRY;
-  document.getElementById('proofAddr').textContent       = FORM_DATA.PROOF_OF_ADDRESS;
+      // KYC identity
+      document.getElementById('fullName').textContent = FORM_DATA.FULL_NAME || '';
+      document.getElementById('maidenName').textContent = FORM_DATA.MAIDEN_NAME || '';
+      document.getElementById('fatherName').textContent = FORM_DATA.FATHER_SPOUSE_NAME || '';
+      document.getElementById('motherName').textContent = FORM_DATA.MOTHER_NAME || '';
+      document.getElementById('placeOfBirth').textContent = FORM_DATA.PLACE_OF_BIRTH || '';
 
-  // Permanent address
-  document.getElementById('permAddr').textContent        = FORM_DATA.PERM_ADDRESS;
-  document.getElementById('permCity').textContent        = FORM_DATA.PERM_CITY;
-  document.getElementById('permDistrict').textContent    = FORM_DATA.PERM_DISTRICT;
-  document.getElementById('permPin').textContent         = FORM_DATA.PERM_PIN;
-  document.getElementById('permState').textContent       = FORM_DATA.PERM_STATE;
-  document.getElementById('permCountry').textContent     = FORM_DATA.PERM_COUNTRY;
+      // Contact
+      document.getElementById('mobile').textContent = FORM_DATA.MOBILE_NO || '';
+      document.getElementById('email').textContent = FORM_DATA.EMAIL_ID || '';
+      document.getElementById('telOffice').textContent = FORM_DATA.TEL_OFFICE || '';
+      document.getElementById('telRes').textContent = FORM_DATA.TEL_RESIDENCE || '';
 
-  // Bank
-  document.getElementById('bankName').textContent        = FORM_DATA.BANK_NAME;
-  document.getElementById('bankBranch').textContent      = FORM_DATA.BANK_BRANCH;
+      // Correspondence address
+      document.getElementById('address').textContent = FORM_DATA.ADDRESS_LINE || '';
+      document.getElementById('city').textContent = FORM_DATA.CITY || '';
+      document.getElementById('district').textContent = FORM_DATA.DISTRICT || '';
+      document.getElementById('pincode').textContent = FORM_DATA.PIN_CODE || '';
+      document.getElementById('state').textContent = FORM_DATA.STATE || '';
+      document.getElementById('country').textContent = FORM_DATA.COUNTRY || '';
+      document.getElementById('proofAddr').textContent = FORM_DATA.PROOF_OF_ADDRESS || '';
 
-  // Depository / ECN
-  document.getElementById('beneName').textContent        = FORM_DATA.BENEFICIARY_NAME;
-  document.getElementById('ecnEmail').textContent        = FORM_DATA.ECN_EMAIL;
+      // Permanent address
+      document.getElementById('permAddr').textContent = FORM_DATA.PERM_ADDRESS || '';
+      document.getElementById('permCity').textContent = FORM_DATA.PERM_CITY || '';
+      document.getElementById('permDistrict').textContent = FORM_DATA.PERM_DISTRICT || '';
+      document.getElementById('permPin').textContent = FORM_DATA.PERM_PIN || '';
+      document.getElementById('permState').textContent = FORM_DATA.PERM_STATE || '';
+      document.getElementById('permCountry').textContent = FORM_DATA.PERM_COUNTRY || '';
 
-  // Declaration
-  document.getElementById('clientNameDecl').textContent  = FORM_DATA.CLIENT_NAME;
-  document.getElementById('placeDecl').textContent       = FORM_DATA.PLACE;
+      // Bank
+      document.getElementById('bankName').textContent = FORM_DATA.BANK_NAME || '';
+      document.getElementById('bankBranch').textContent = FORM_DATA.BANK_BRANCH || '';
 
-  // Box fields
-  renderKycBoxes('kycBoxes', '', 14);
-  renderCharBoxes('panBoxes',     FORM_DATA.PAN, 10);
-  renderCharBoxes('aadhaarBoxes', FORM_DATA.AADHAAR, 12);
-  renderCharBoxes('tinBoxes',     '', 14);
-  renderCharBoxes('relKycBoxes',  '', 14);
-  renderCharBoxes('relIdBoxes',   '', 14);
-  renderCharBoxes('relOtherId',   '', 14);
-  renderCharBoxes('relSimpId',    '', 14);
-  renderCharBoxes('acctNoBoxes',  FORM_DATA.ACCOUNT_NO, 18);
-  renderCharBoxes('ifscBoxes',    FORM_DATA.IFSC_CODE, 11);
-  renderCharBoxes('micrBoxes',    FORM_DATA.MICR_NO, 9);
+      // Depository / ECN
+      document.getElementById('beneName').textContent = FORM_DATA.BENEFICIARY_NAME || '';
+      document.getElementById('ecnEmail').textContent = FORM_DATA.ECN_EMAIL || '';
 
-  renderDateBoxes('dobBoxes',         FORM_DATA.DOB);
-  renderDateBoxes('kycDeclDateBoxes', FORM_DATA.DECLARE_DATE);
-  renderDateBoxes('ipvDateBoxes',     '');
-  renderDateBoxes('relExpBoxes',      '');
-  renderDateBoxes('declDateBoxes',    FORM_DATA.DECLARE_DATE);
-};
-</script>
+      // Declaration
+      document.getElementById('clientNameDecl').textContent = FORM_DATA.CLIENT_NAME || '';
+      document.getElementById('placeDecl').textContent = FORM_DATA.PLACE || '';
+
+      // Box fields
+      renderKycBoxes('kycBoxes', '', 14);
+      renderCharBoxes('panBoxes', FORM_DATA.PAN, 10);
+      renderCharBoxes('aadhaarBoxes', FORM_DATA.AADHAAR, 12);
+      renderCharBoxes('tinBoxes', '', 14);
+      renderCharBoxes('relKycBoxes', '', 14);
+      renderCharBoxes('relIdBoxes', '', 14);
+      renderCharBoxes('relOtherId', '', 14);
+      renderCharBoxes('relSimpId', '', 14);
+      renderCharBoxes('acctNoBoxes', FORM_DATA.ACCOUNT_NO, 18);
+      renderCharBoxes('ifscBoxes', FORM_DATA.IFSC_CODE, 11);
+      renderCharBoxes('micrBoxes', FORM_DATA.MICR_NO, 9);
+
+      renderDateBoxes('dobBoxes', FORM_DATA.DOB);
+      renderDateBoxes('kycDeclDateBoxes', FORM_DATA.DECLARE_DATE);
+      renderDateBoxes('ipvDateBoxes', '');
+      renderDateBoxes('relExpBoxes', '');
+      renderDateBoxes('declDateBoxes', FORM_DATA.DECLARE_DATE);
+
+      // Gender
+      if (FORM_DATA.GENDER) {
+        document.querySelectorAll('.mock-radio[data-gender]').forEach(function (radio) {
+          if (radio.getAttribute('data-gender') === FORM_DATA.GENDER) {
+            radio.style.backgroundColor = 'var(--accent)';
+          }
+        });
+      }
+
+      // Signature Images
+      if (FORM_DATA.SIGNATURE_BASE64) {
+        document.querySelectorAll('.sigImg').forEach(function (img) {
+          img.src = FORM_DATA.SIGNATURE_BASE64;
+          img.style.display = 'block';
+          var svg = img.nextElementSibling;
+          if (svg && svg.classList.contains('sigSvg')) svg.style.display = 'none';
+        });
+      }
+    }
+
+    // Run on initial page load
+    window.onload = renderForm;
+  </script>
 </body>
+
 </html>

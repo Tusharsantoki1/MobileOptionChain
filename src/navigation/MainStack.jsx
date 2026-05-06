@@ -1,6 +1,7 @@
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BasketProvider } from '../context/BasketContext';
+import { KycFormProvider } from '../context/KycFormContext';
 import { MarketProvider } from '../hooks/marketSocket';
 import BasketHandel from '../screens/BasketHandel';
 import ChartScreen from '../screens/ChartScreen';
@@ -85,6 +86,7 @@ function AppNavigator() {
 
 export default function MainStack() {
   return (
+    <KycFormProvider>
     <Stack.Navigator initialRouteName="Login">
       <Stack.Screen 
         name="Login" 
@@ -164,5 +166,6 @@ export default function MainStack() {
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
+    </KycFormProvider>
   );
 }
